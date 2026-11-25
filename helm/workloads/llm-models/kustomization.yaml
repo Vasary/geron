@@ -6,5 +6,3 @@ resources:
   - storage.yaml
   - jina-deployment.yaml
   - jina-service.yaml
-  - qwen-deployment.yaml
-  - qwen-service.yaml
