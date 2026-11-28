@@ -1,0 +1,32 @@
+name: Validate manifests
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: validate-manifests-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Render and validate
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6.0.2
+
+      - name: Install Nix
+        uses: cachix/install-nix-action@v31
+
+      - name: Validate manifests
+        run: >-
+          nix shell
+          nixpkgs#kubernetes-helm
+          nixpkgs#kubectl
+          nixpkgs#kubeconform
+          nixpkgs#yq-go
+          --command helm/scripts/validate-manifests.sh
