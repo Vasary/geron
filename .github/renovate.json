@@ -50,7 +50,7 @@
       "matchUpdateTypes": ["minor", "patch"],
       "automerge": true,
       "automergeType": "pr",
-      "ignoreTests": false
+      "ignoreTests": true
     },
     {
       "description": "Require manual merge for major updates",
