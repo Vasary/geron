@@ -19,15 +19,40 @@ aliases reference it through `litellm_credential_name`. It appears in the
 LiteLLM Credentials page as config-owned and is intentionally read-only in the
 UI. The credential contains only the path to `auth.json`, not the OAuth tokens.
 
-On the first startup without `auth.json`, LiteLLM prints a verification URL and
-device code in its pod logs. Open the URL, enter the code, and sign in to the
-ChatGPT account whose subscription should back these models. The startup probe
-allows up to ten minutes to complete the device flow.
+The proxy cannot run the interactive device flow from an HTTP worker. Perform
+the initial login once in a separate process inside the running pod:
 
-To replace an expired or unwanted account, remove `auth.json` from the mounted
-credential volume and restart the deployment. LiteLLM will start a fresh
-device flow. Treat deletion as an explicit administrative operation; Argo CD
-does not manage the generated credential file.
+```sh
+kubectl -n llm-proxy exec -it deploy/llm-proxy -- \
+  python -c 'from litellm.llms.chatgpt.authenticator import Authenticator; Authenticator().get_access_token()'
+```
+
+The command prints `https://auth.openai.com/codex/device` and a short-lived
+device code. Open the URL, enter the code, and sign in to the ChatGPT account
+whose subscription should back these models. Keep the command running until it
+exits successfully; it writes `auth.json` directly to the mounted PVC.
+
+Verify that the credential was saved without displaying its contents:
+
+```sh
+kubectl -n llm-proxy exec deploy/llm-proxy -- \
+  sh -c 'test -s /var/lib/litellm/chatgpt/auth.json && echo authenticated || echo login-required'
+```
+
+To connect a different account, explicitly remove the generated file, rerun
+the login command above, and restart the deployment so no in-memory token from
+the previous account remains:
+
+```sh
+kubectl -n llm-proxy exec deploy/llm-proxy -- \
+  rm /var/lib/litellm/chatgpt/auth.json
+kubectl -n llm-proxy exec -it deploy/llm-proxy -- \
+  python -c 'from litellm.llms.chatgpt.authenticator import Authenticator; Authenticator().get_access_token()'
+kubectl -n llm-proxy rollout restart deployment/llm-proxy
+```
+
+The removal is an explicit administrative operation. Argo CD does not manage
+the generated credential file.
 
 Clients use the regular LiteLLM Responses endpoint and do not need a ChatGPT
 login of their own:
