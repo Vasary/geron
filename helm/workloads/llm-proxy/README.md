@@ -14,6 +14,11 @@ the credential in place. No ChatGPT password is stored in Git or Kubernetes.
 A separate LiteLLM virtual key controls access to the gateway and must allow
 the `luna` and `sol` aliases.
 
+The `chatgpt-subscription` credential is declared in `config.yaml`; both model
+aliases reference it through `litellm_credential_name`. It appears in the
+LiteLLM Credentials page as config-owned and is intentionally read-only in the
+UI. The credential contains only the path to `auth.json`, not the OAuth tokens.
+
 On the first startup without `auth.json`, LiteLLM prints a verification URL and
 device code in its pod logs. Open the URL, enter the code, and sign in to the
 ChatGPT account whose subscription should back these models. The startup probe
