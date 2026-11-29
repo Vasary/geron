@@ -61,16 +61,29 @@ spec:
               value: litellm_role
             - name: PROXY_LOGOUT_URL
               value: https://auth.vasary.org/application/o/llm-proxy/end-session/
+            - name: CHATGPT_TOKEN_DIR
+              value: /var/lib/litellm/chatgpt
+            - name: CHATGPT_AUTH_FILE
+              value: auth.json
           volumeMounts:
             - name: config
               mountPath: /etc/litellm
               readOnly: true
+            - name: chatgpt-credentials
+              mountPath: /var/lib/litellm/chatgpt
           readinessProbe:
             httpGet:
               path: /health/liveliness
               port: http
             periodSeconds: 15
             timeoutSeconds: 5
+          startupProbe:
+            httpGet:
+              path: /health/liveliness
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 60
           livenessProbe:
             httpGet:
               path: /health/liveliness
@@ -88,3 +101,6 @@ spec:
         - name: config
           configMap:
             name: llm-proxy-config
+        - name: chatgpt-credentials
+          persistentVolumeClaim:
+            claimName: llm-proxy-chatgpt-credentials

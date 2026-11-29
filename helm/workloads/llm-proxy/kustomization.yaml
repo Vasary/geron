@@ -7,6 +7,7 @@ resources:
   - config.yaml
   - database.yaml
   - deployment.yaml
+  - chatgpt-storage.yaml
   - postgres-backup.yaml
   - service.yaml
   - ingress.yaml
