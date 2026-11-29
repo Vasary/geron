@@ -15,8 +15,10 @@ data:
         value: application/json
       - name: X-Event-Token
         value: $event-api-token
-    retryWaitMin: 1s
-    retryWaitMax: 10s
+    # Argo CD unmarshals these time.Duration fields from JSON numbers
+    # (nanoseconds), not duration strings.
+    retryWaitMin: 1000000000
+    retryWaitMax: 10000000000
     retryMax: 5
 
   template.telegram-app-deployed: |
