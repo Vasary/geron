@@ -8,7 +8,6 @@ resources:
   - jellyfin.yaml
   - outline.yaml
   - paperless.yaml
-  - paperless-metadata-processor.yaml
   - seafile.yaml
   - stirling-pdf.yaml
   - telegram-event-notifier.yaml
