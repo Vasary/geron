@@ -34,9 +34,16 @@ data:
             }
         - mapping: |
             let names = this.correspondents.or([]).map_each(name -> name.string()).join(", ")
+            let thread_id = if this.event == "argocd_deployed" || this.event == "argocd_sync_failed" || this.status == "firing" || this.status == "resolved" {
+              env("TELEGRAM_MESSAGE_THREAD_ID_ARGOCD")
+            } else if this.topic == "paperless" || this.event == "correspondents_created" {
+              env("TELEGRAM_MESSAGE_THREAD_ID_PAPERLESS")
+            } else {
+              env("TELEGRAM_MESSAGE_THREAD_ID_NOTIFICATIONS")
+            }
             root = {
               "chat_id": env("TELEGRAM_CHAT_ID"),
-              "message_thread_id": env("TELEGRAM_MESSAGE_THREAD_ID").number(),
+              "message_thread_id": $thread_id.number(),
               "text": if this.event == "correspondents_created" {
                 "🆕 Создан корреспондент\n\nНазвание: " + $names
               } else if this.event == "argocd_deployed" {

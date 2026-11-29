@@ -28,7 +28,10 @@ Edit `helm/secrets/telegram-event-notifier.sops.yaml` with `sops` and set:
 - `TELEGRAM_BOT_TOKEN`: token returned by BotFather.
 - `TELEGRAM_CHAT_ID`: numeric ID of the forum-enabled supergroup, usually a
   negative number beginning with `-100`.
-- `TELEGRAM_MESSAGE_THREAD_ID`: numeric ID of the target topic.
+- `TELEGRAM_MESSAGE_THREAD_ID_ARGOCD`: numeric ID of the Argo CD topic.
+- `TELEGRAM_MESSAGE_THREAD_ID_PAPERLESS`: numeric ID of the Paperless topic.
+- `TELEGRAM_MESSAGE_THREAD_ID_NOTIFICATIONS`: numeric ID of the fallback topic
+  for events without a dedicated route.
 - `EVENT_API_TOKEN`: shared token that event producers send in the
   `X-Event-Token` header. A random 256-bit value is already generated in the
   SOPS secret; decrypt the secret when configuring a producer.
@@ -36,3 +39,13 @@ Edit `helm/secrets/telegram-event-notifier.sops.yaml` with `sops` and set:
 Add the bot to the supergroup and grant it permission to send messages. Send a
 message in the target topic and inspect `message.chat.id` and
 `message.message_thread_id` from the bot's `getUpdates` response.
+
+## Topic routing
+
+- Argo CD and Alertmanager lifecycle events are sent to the Argo CD topic.
+- Events with `"topic": "paperless"` and known Paperless events are sent to
+  the Paperless topic.
+- All other events are sent to the notifications topic.
+
+Producers select a logical topic rather than supplying a Telegram thread ID,
+so they cannot redirect messages to arbitrary topics.
