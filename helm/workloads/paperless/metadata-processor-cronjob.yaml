@@ -8,7 +8,6 @@ metadata:
 spec:
   schedule: "*/5 * * * *"
   timeZone: Europe/Berlin
-  # Enable after qwen3.5-9b-paperless is registered in LiteLLM.
   suspend: true
   concurrencyPolicy: Forbid
   successfulJobsHistoryLimit: 2
@@ -44,7 +43,7 @@ spec:
                 - --limit
                 - $(PROCESS_LIMIT)
                 - --model
-                - qwen3.5-9b-paperless
+                - luna
                 - --apply
               envFrom:
                 - secretRef:
