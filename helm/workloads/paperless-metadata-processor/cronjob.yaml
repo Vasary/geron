@@ -1,0 +1,79 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: paperless-metadata-processor
+  namespace: paperless
+  labels:
+    app.kubernetes.io/name: paperless-metadata-processor
+spec:
+  schedule: "*/5 * * * *"
+  timeZone: Europe/Berlin
+  # Enable after qwen3.5-9b-paperless is registered in LiteLLM.
+  suspend: true
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 2
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      activeDeadlineSeconds: 1800
+      ttlSecondsAfterFinished: 86400
+      template:
+        metadata:
+          labels:
+            app.kubernetes.io/name: paperless-metadata-processor
+        spec:
+          restartPolicy: Never
+          enableServiceLinks: false
+          imagePullSecrets:
+            - name: ghcr-vasary
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 100
+            runAsGroup: 100
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: processor
+              image: ghcr.io/vasary/paperless-metadata-processor:sha-994f716
+              imagePullPolicy: IfNotPresent
+              args:
+                - process
+                - --config
+                - /config/paperless-ai-config.json
+                - --limit
+                - $(PROCESS_LIMIT)
+                - --model
+                - qwen3.5-9b-paperless
+              envFrom:
+                - secretRef:
+                    name: paperless-metadata-processor
+              resources:
+                requests:
+                  cpu: 50m
+                  memory: 64Mi
+                limits:
+                  cpu: 500m
+                  memory: 256Mi
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop:
+                    - ALL
+                readOnlyRootFilesystem: true
+              volumeMounts:
+                - name: config
+                  mountPath: /config
+                  readOnly: true
+                - name: tmp
+                  mountPath: /tmp
+          volumes:
+            - name: config
+              secret:
+                secretName: paperless-metadata-config
+                items:
+                  - key: paperless-ai-config.json
+                    path: paperless-ai-config.json
+            - name: tmp
+              emptyDir:
+                sizeLimit: 32Mi

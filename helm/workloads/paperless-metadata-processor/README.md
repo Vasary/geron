@@ -1,0 +1,38 @@
+# Paperless metadata processor
+
+The processor runs as a suspended CronJob every five minutes. It is suspended
+until the `qwen3.5-9b-paperless` model is registered in LiteLLM.
+
+Runtime connections use cluster-internal endpoints:
+
+- Paperless: `http://paperless.paperless.svc.cluster.vasary.org`
+- LiteLLM: `http://llm-proxy.llm-proxy.svc.cluster.vasary.org/v1`
+- Event notifier: `http://telegram-event-notifier.notifications.svc.cluster.vasary.org:4195/events`
+
+Runtime credentials are stored in
+`helm/secrets/paperless-metadata-processor.sops.yaml`. The application JSON is
+stored in `helm/secrets/paperless-metadata-config.sops.yaml`, and private image
+pull credentials are stored in `helm/secrets/paperless-metadata-ghcr.sops.yaml`.
+
+## Event notifier contract
+
+The application can emit Paperless events with:
+
+```http
+POST ${EVENT_NOTIFIER_URL}
+Content-Type: application/json
+X-Event-Token: ${EVENT_NOTIFIER_TOKEN}
+```
+
+```json
+{
+  "topic": "paperless",
+  "event": "document_processed",
+  "document_id": 123,
+  "title": "Invoice"
+}
+```
+
+An HTTP `202` means the event is durably queued. Notification failures must not
+fail or roll back document processing. Use a short HTTP timeout and never log
+`EVENT_NOTIFIER_TOKEN`.
