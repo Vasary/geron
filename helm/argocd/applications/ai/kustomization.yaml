@@ -4,5 +4,4 @@ resources:
   - llm-models.yaml
   - llm-proxy.yaml
   - mcp-mikrotik.yaml
-  - mcp-paperless.yaml
   - mcp-adguard.yaml
