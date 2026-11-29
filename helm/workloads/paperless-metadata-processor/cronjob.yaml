@@ -45,6 +45,7 @@ spec:
                 - $(PROCESS_LIMIT)
                 - --model
                 - qwen3.5-9b-paperless
+                - --apply
               envFrom:
                 - secretRef:
                     name: paperless-metadata-processor
