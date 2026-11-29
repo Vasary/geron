@@ -35,7 +35,7 @@ spec:
               type: RuntimeDefault
           containers:
             - name: processor
-              image: ghcr.io/vasary/paperless-metadata-processor:sha-994f716
+              image: ghcr.io/vasary/paperless-metadata-processor:v0.1.0
               imagePullPolicy: IfNotPresent
               args:
                 - process
