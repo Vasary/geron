@@ -1,0 +1,59 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: telegram-event-notifier
+  namespace: notifications
+data:
+  config.yaml: |
+    http:
+      address: 0.0.0.0:4195
+
+    input:
+      http_server:
+        path: /events
+        allowed_verbs:
+          - POST
+        timeout: 5s
+        sync_response:
+          status: "202"
+          headers:
+            Content-Type: application/json
+
+    buffer:
+      sqlite:
+        path: /data/events.db
+
+    pipeline:
+      processors:
+        - mapping: |
+            root = if meta("x-event-token") != env("EVENT_API_TOKEN") {
+              deleted()
+            } else {
+              this
+            }
+        - mapping: |
+            let names = this.correspondents.or([]).map_each(name -> name.string()).join(", ")
+            root = {
+              "chat_id": env("TELEGRAM_CHAT_ID"),
+              "message_thread_id": env("TELEGRAM_MESSAGE_THREAD_ID").number(),
+              "text": if this.event == "correspondents_created" {
+                "🆕 Создан корреспондент\n\nНазвание: " + $names
+              } else {
+                "🔔 Событие: " + this.event.string() + "\n\n" + this.format_json()
+              }
+            }
+
+    output:
+      http_client:
+        url: https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage
+        verb: POST
+        headers:
+          Content-Type: application/json
+        timeout: 5s
+        retry_period: 5s
+        max_retry_backoff: 5m
+        retries: 3
+        backoff_on:
+          - 429
+        max_in_flight: 1
+        batch_as_multipart: false

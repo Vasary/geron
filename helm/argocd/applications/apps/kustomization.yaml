@@ -10,4 +10,5 @@ resources:
   - paperless.yaml
   - seafile.yaml
   - stirling-pdf.yaml
+  - telegram-event-notifier.yaml
   - vaultwarden.yaml

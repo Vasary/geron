@@ -19,6 +19,7 @@ resources:
   - metallb-system.yaml
   - monitoring.yaml
   - nfs-csi.yaml
+  - notifications.yaml
   - outline.yaml
   - paperless.yaml
   - redis-operator.yaml

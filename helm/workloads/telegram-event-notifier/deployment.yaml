@@ -1,0 +1,87 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: telegram-event-notifier
+  namespace: notifications
+  annotations:
+    secret.reloader.stakater.com/reload: telegram-event-notifier-credentials
+  labels:
+    app.kubernetes.io/name: telegram-event-notifier
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: telegram-event-notifier
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: telegram-event-notifier
+    spec:
+      securityContext:
+        fsGroup: 10001
+        fsGroupChangePolicy: OnRootMismatch
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+      containers:
+        - name: redpanda-connect
+          image: docker.redpanda.com/redpandadata/connect:4.115.1
+          imagePullPolicy: IfNotPresent
+          args:
+            - run
+            - /etc/redpanda-connect/config.yaml
+          env:
+            - name: GOMEMLIMIT
+              value: 96MiB
+          envFrom:
+            - secretRef:
+                name: telegram-event-notifier-credentials
+          ports:
+            - name: http
+              containerPort: 4195
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 3
+          livenessProbe:
+            httpGet:
+              path: /ping
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 30
+            timeoutSeconds: 3
+          resources:
+            requests:
+              cpu: 25m
+              memory: 48Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            readOnlyRootFilesystem: true
+          volumeMounts:
+            - name: config
+              mountPath: /etc/redpanda-connect
+              readOnly: true
+            - name: data
+              mountPath: /data
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: config
+          configMap:
+            name: telegram-event-notifier
+        - name: data
+          persistentVolumeClaim:
+            claimName: telegram-event-notifier-data
+        - name: tmp
+          emptyDir:
+            sizeLimit: 16Mi

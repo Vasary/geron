@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: telegram-event-notifier
+  namespace: notifications
+  labels:
+    app.kubernetes.io/name: telegram-event-notifier
+spec:
+  selector:
+    app.kubernetes.io/name: telegram-event-notifier
+  ports:
+    - name: http
+      port: 4195
+      targetPort: http
