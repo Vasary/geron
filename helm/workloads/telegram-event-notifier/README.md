@@ -21,6 +21,40 @@ The endpoint returns `202` after Redpanda Connect persists the event in its
 SQLite buffer. Delivery to Telegram continues asynchronously and is retried on
 failure.
 
+Requests may authenticate with either `X-Event-Token: <EVENT_API_TOKEN>` or
+`Authorization: Bearer <EVENT_API_TOKEN>`. Redpanda Connect exposes incoming
+HTTP headers as case-sensitive metadata using canonical HTTP casing, so the
+pipeline accepts both canonical and lowercase metadata keys. Missing or invalid
+credentials return `401` and are routed only to the synchronous response, never
+to the SQLite buffer or Telegram output.
+
+Run the embedded authentication and topic-routing tests with the same Redpanda
+Connect version used by the deployment:
+
+```sh
+redpanda-connect lint config.yaml
+redpanda-connect test config.yaml
+```
+
+Safe endpoint checks from inside the cluster, with placeholder credentials:
+
+```sh
+curl -i \
+  -H 'Content-Type: application/json' \
+  -H 'X-Event-Token: invalid-placeholder' \
+  -d '{"event":"processor_run_completed","topic":"paperless","processed":0,"failed":0,"skipped":1}' \
+  http://telegram-event-notifier.notifications.svc.cluster.vasary.org:4195/events
+
+curl -i \
+  -H 'Content-Type: application/json' \
+  -H 'X-Event-Token: <EVENT_API_TOKEN>' \
+  -d '{"event":"argocd_deployed","application":"test","project":"applications","revision":"test","health":"Healthy"}' \
+  http://telegram-event-notifier.notifications.svc.cluster.vasary.org:4195/events
+```
+
+The first request must return `401`. The second returns `202` and intentionally
+sends a real test notification to the Argo CD topic.
+
 ## Telegram credentials
 
 Edit `helm/secrets/telegram-event-notifier.sops.yaml` with `sops` and set:

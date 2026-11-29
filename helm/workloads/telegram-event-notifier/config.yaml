@@ -15,7 +15,7 @@ data:
           - POST
         timeout: 5s
         sync_response:
-          status: "202"
+          status: '${! if meta("auth_valid") == "true" { "202" } else { "401" } }'
           headers:
             Content-Type: application/json
 
@@ -26,50 +26,170 @@ data:
     pipeline:
       processors:
         - mapping: |
+            let event_token = meta("X-Event-Token").or(meta("x-event-token"))
+            let authorization = meta("Authorization").or(meta("authorization"))
             let bearer = "Bearer " + env("EVENT_API_TOKEN")
-            root = if meta("x-event-token") != env("EVENT_API_TOKEN") && meta("authorization") != $bearer {
-              deleted()
+            meta auth_valid = if $event_token == env("EVENT_API_TOKEN") || $authorization == $bearer {
+              "true"
             } else {
-              this
+              "false"
             }
-        - mapping: |
-            let names = this.correspondents.or([]).map_each(name -> name.string()).join(", ")
-            let thread_id = if this.event == "argocd_deployed" || this.event == "argocd_sync_failed" || this.status == "firing" || this.status == "resolved" {
-              env("TELEGRAM_MESSAGE_THREAD_ID_ARGOCD")
-            } else if this.topic == "paperless" || this.event == "correspondents_created" {
-              env("TELEGRAM_MESSAGE_THREAD_ID_PAPERLESS")
-            } else {
-              env("TELEGRAM_MESSAGE_THREAD_ID_NOTIFICATIONS")
-            }
-            root = {
-              "chat_id": env("TELEGRAM_CHAT_ID"),
-              "message_thread_id": $thread_id.number(),
-              "text": if this.event == "correspondents_created" {
-                "🆕 Создан корреспондент\n\nНазвание: " + $names
-              } else if this.event == "argocd_deployed" {
-                "🚀 Argo CD: приложение обновилось\n\nApplication: " + this.application.string() + "\nProject: " + this.project.string() + "\nRevision: " + this.revision.string() + "\nHealth: " + this.health.string()
-              } else if this.event == "argocd_sync_failed" {
-                "⚠️ Argo CD: ошибка обновления\n\nApplication: " + this.application.string() + "\nProject: " + this.project.string() + "\nRevision: " + this.revision.string() + "\nHealth: " + this.health.string()
-              } else if this.status == "firing" {
-                "🔴 Argo CD: приложение недоступно\n\nApplication: " + this.alerts.0.labels.name.string() + "\nProject: " + this.alerts.0.labels.project.string() + "\nСостояние сохраняется больше 2 минут"
-              } else if this.status == "resolved" {
-                "✅ Argo CD: приложение восстановилось\n\nApplication: " + this.alerts.0.labels.name.string() + "\nProject: " + this.alerts.0.labels.project.string()
-              } else {
-                "🔔 Событие\n\n" + this.format_json()
-              }
-            }
+            root = this
+        - switch:
+            - check: meta("auth_valid") == "true"
+              processors:
+                - mapping: |
+                    let names = this.correspondents.or([]).map_each(name -> name.string()).join(", ")
+                    let thread_id = if this.event == "argocd_deployed" || this.event == "argocd_sync_failed" || this.status == "firing" || this.status == "resolved" {
+                      env("TELEGRAM_MESSAGE_THREAD_ID_ARGOCD")
+                    } else if this.topic == "paperless" || this.event == "correspondents_created" {
+                      env("TELEGRAM_MESSAGE_THREAD_ID_PAPERLESS")
+                    } else {
+                      env("TELEGRAM_MESSAGE_THREAD_ID_NOTIFICATIONS")
+                    }
+                    root = {
+                      "chat_id": env("TELEGRAM_CHAT_ID"),
+                      "message_thread_id": $thread_id.number(),
+                      "text": if this.event == "correspondents_created" {
+                        "🆕 Создан корреспондент\n\nНазвание: " + $names
+                      } else if this.event == "argocd_deployed" {
+                        "🚀 Argo CD: приложение обновилось\n\nApplication: " + this.application.string() + "\nProject: " + this.project.string() + "\nRevision: " + this.revision.string() + "\nHealth: " + this.health.string()
+                      } else if this.event == "argocd_sync_failed" {
+                        "⚠️ Argo CD: ошибка обновления\n\nApplication: " + this.application.string() + "\nProject: " + this.project.string() + "\nRevision: " + this.revision.string() + "\nHealth: " + this.health.string()
+                      } else if this.status == "firing" {
+                        "🔴 Argo CD: приложение недоступно\n\nApplication: " + this.alerts.0.labels.name.string() + "\nProject: " + this.alerts.0.labels.project.string() + "\nСостояние сохраняется больше 2 минут"
+                      } else if this.status == "resolved" {
+                        "✅ Argo CD: приложение восстановилось\n\nApplication: " + this.alerts.0.labels.name.string() + "\nProject: " + this.alerts.0.labels.project.string()
+                      } else {
+                        "🔔 Событие\n\n" + this.format_json()
+                      }
+                    }
+            - processors:
+                - mapping: |
+                    root = {
+                      "error": "unauthorized"
+                    }
 
     output:
-      http_client:
-        url: https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage
-        verb: POST
-        headers:
-          Content-Type: application/json
-        timeout: 5s
-        retry_period: 5s
-        max_retry_backoff: 5m
-        retries: 3
-        backoff_on:
-          - 429
-        max_in_flight: 1
-        batch_as_multipart: false
+      switch:
+        cases:
+          - check: meta("auth_valid") == "true"
+            output:
+              http_client:
+                url: https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage
+                verb: POST
+                headers:
+                  Content-Type: application/json
+                timeout: 5s
+                retry_period: 5s
+                max_retry_backoff: 5m
+                retries: 3
+                backoff_on:
+                  - 429
+                max_in_flight: 1
+                batch_as_multipart: false
+          - output:
+              sync_response: {}
+
+    tests:
+      - name: canonical token authenticates and routes Argo CD
+        target_processors: /pipeline/processors
+        environment:
+          EVENT_API_TOKEN: test-token
+          TELEGRAM_CHAT_ID: "-1001"
+          TELEGRAM_MESSAGE_THREAD_ID_ARGOCD: "10"
+          TELEGRAM_MESSAGE_THREAD_ID_PAPERLESS: "20"
+          TELEGRAM_MESSAGE_THREAD_ID_NOTIFICATIONS: "30"
+        input_batch:
+          - json_content:
+              event: argocd_deployed
+              application: paperless
+              project: applications
+              revision: deadbeef
+              health: Healthy
+            metadata:
+              X-Event-Token: test-token
+        output_batches:
+          - - bloblang: 'this.chat_id == "-1001" && this.message_thread_id == 10 && this.text.contains("Argo CD") && @auth_valid == "true"'
+
+      - name: lowercase token authenticates and routes Paperless completion
+        target_processors: /pipeline/processors
+        environment:
+          EVENT_API_TOKEN: test-token
+          TELEGRAM_CHAT_ID: "-1001"
+          TELEGRAM_MESSAGE_THREAD_ID_ARGOCD: "10"
+          TELEGRAM_MESSAGE_THREAD_ID_PAPERLESS: "20"
+          TELEGRAM_MESSAGE_THREAD_ID_NOTIFICATIONS: "30"
+        input_batch:
+          - json_content:
+              topic: paperless
+              event: processor_run_completed
+              processed: 0
+              failed: 0
+              skipped: 3
+            metadata:
+              x-event-token: test-token
+        output_batches:
+          - - bloblang: 'this.chat_id == "-1001" && this.message_thread_id == 20 && this.text.contains("processor_run_completed") && @auth_valid == "true"'
+
+      - name: canonical bearer authenticates
+        target_processors: /pipeline/processors
+        environment:
+          EVENT_API_TOKEN: test-token
+          TELEGRAM_CHAT_ID: "-1001"
+          TELEGRAM_MESSAGE_THREAD_ID_ARGOCD: "10"
+          TELEGRAM_MESSAGE_THREAD_ID_PAPERLESS: "20"
+          TELEGRAM_MESSAGE_THREAD_ID_NOTIFICATIONS: "30"
+        input_batch:
+          - json_content:
+              event: generic_event
+            metadata:
+              Authorization: Bearer test-token
+        output_batches:
+          - - bloblang: 'this.message_thread_id == 30 && @auth_valid == "true"'
+
+      - name: lowercase bearer authenticates
+        target_processors: /pipeline/processors
+        environment:
+          EVENT_API_TOKEN: test-token
+          TELEGRAM_CHAT_ID: "-1001"
+          TELEGRAM_MESSAGE_THREAD_ID_ARGOCD: "10"
+          TELEGRAM_MESSAGE_THREAD_ID_PAPERLESS: "20"
+          TELEGRAM_MESSAGE_THREAD_ID_NOTIFICATIONS: "30"
+        input_batch:
+          - json_content:
+              event: generic_event
+            metadata:
+              authorization: Bearer test-token
+        output_batches:
+          - - bloblang: 'this.message_thread_id == 30 && @auth_valid == "true"'
+
+      - name: missing token is rejected
+        target_processors: /pipeline/processors
+        environment:
+          EVENT_API_TOKEN: test-token
+          TELEGRAM_CHAT_ID: "-1001"
+          TELEGRAM_MESSAGE_THREAD_ID_ARGOCD: "10"
+          TELEGRAM_MESSAGE_THREAD_ID_PAPERLESS: "20"
+          TELEGRAM_MESSAGE_THREAD_ID_NOTIFICATIONS: "30"
+        input_batch:
+          - json_content:
+              event: generic_event
+        output_batches:
+          - - bloblang: 'this.error == "unauthorized" && @auth_valid == "false"'
+
+      - name: incorrect token is rejected
+        target_processors: /pipeline/processors
+        environment:
+          EVENT_API_TOKEN: test-token
+          TELEGRAM_CHAT_ID: "-1001"
+          TELEGRAM_MESSAGE_THREAD_ID_ARGOCD: "10"
+          TELEGRAM_MESSAGE_THREAD_ID_PAPERLESS: "20"
+          TELEGRAM_MESSAGE_THREAD_ID_NOTIFICATIONS: "30"
+        input_batch:
+          - json_content:
+              event: generic_event
+            metadata:
+              X-Event-Token: wrong-token
+        output_batches:
+          - - bloblang: 'this.error == "unauthorized" && @auth_valid == "false"'
