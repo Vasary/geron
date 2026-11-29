@@ -18,12 +18,6 @@ data:
           status: '${! if meta("auth_valid") == "true" { "202" } else { "401" } }'
           headers:
             Content-Type: application/json
-
-    buffer:
-      sqlite:
-        path: /data/events.db
-
-    pipeline:
       processors:
         - mapping: |
             let event_token = meta("X-Event-Token").or(meta("x-event-token"))
@@ -38,32 +32,13 @@ data:
         - switch:
             - check: meta("auth_valid") == "true"
               processors:
-                - mapping: |
-                    let names = this.correspondents.or([]).map_each(name -> name.string()).join(", ")
-                    let thread_id = if this.event == "argocd_deployed" || this.event == "argocd_sync_failed" || this.status == "firing" || this.status == "resolved" {
-                      env("TELEGRAM_MESSAGE_THREAD_ID_ARGOCD")
-                    } else if this.topic == "paperless" || this.event == "correspondents_created" {
-                      env("TELEGRAM_MESSAGE_THREAD_ID_PAPERLESS")
-                    } else {
-                      env("TELEGRAM_MESSAGE_THREAD_ID_NOTIFICATIONS")
-                    }
-                    root = {
-                      "chat_id": env("TELEGRAM_CHAT_ID"),
-                      "message_thread_id": $thread_id.number(),
-                      "text": if this.event == "correspondents_created" {
-                        "🆕 Создан корреспондент\n\nНазвание: " + $names
-                      } else if this.event == "argocd_deployed" {
-                        "🚀 Argo CD: приложение обновилось\n\nApplication: " + this.application.string() + "\nProject: " + this.project.string() + "\nRevision: " + this.revision.string() + "\nHealth: " + this.health.string()
-                      } else if this.event == "argocd_sync_failed" {
-                        "⚠️ Argo CD: ошибка обновления\n\nApplication: " + this.application.string() + "\nProject: " + this.project.string() + "\nRevision: " + this.revision.string() + "\nHealth: " + this.health.string()
-                      } else if this.status == "firing" {
-                        "🔴 Argo CD: приложение недоступно\n\nApplication: " + this.alerts.0.labels.name.string() + "\nProject: " + this.alerts.0.labels.project.string() + "\nСостояние сохраняется больше 2 минут"
-                      } else if this.status == "resolved" {
-                        "✅ Argo CD: приложение восстановилось\n\nApplication: " + this.alerts.0.labels.name.string() + "\nProject: " + this.alerts.0.labels.project.string()
-                      } else {
-                        "🔔 Событие\n\n" + this.format_json()
+                - branch:
+                    request_map: |
+                      root = {
+                        "status": "accepted"
                       }
-                    }
+                    processors:
+                      - sync_response: {}
             - processors:
                 - mapping: |
                     root = {
@@ -72,6 +47,45 @@ data:
                 - sync_response: {}
                 - mapping: |
                     root = deleted()
+
+    buffer:
+      sqlite:
+        path: /data/events.db
+
+    pipeline:
+      processors:
+        - mapping: |
+            let names = this.correspondents.or([]).map_each(name -> name.string()).join(", ")
+            let thread_id = if this.event == "argocd_deployed" || this.event == "argocd_sync_failed" || this.status == "firing" || this.status == "resolved" {
+              env("TELEGRAM_MESSAGE_THREAD_ID_ARGOCD")
+            } else if this.topic == "paperless" || this.event == "correspondents_created" {
+              env("TELEGRAM_MESSAGE_THREAD_ID_PAPERLESS")
+            } else {
+              env("TELEGRAM_MESSAGE_THREAD_ID_NOTIFICATIONS")
+            }
+            root = {
+              "chat_id": env("TELEGRAM_CHAT_ID"),
+              "message_thread_id": $thread_id.number(),
+              "text": if this.event == "correspondents_created" {
+                "🆕 Paperless correspondents created\n\nNames: " + $names
+              } else if this.event == "processor_run_completed" {
+                "✅ Paperless metadata run completed\n\nProcessed: " + this.processed.or(0).string() + "\nFailed: " + this.failed.or(0).string() + "\nSkipped: " + this.skipped.or(0).string()
+              } else if this.event == "document_processed" {
+                "✅ Paperless document processed\n\nDocument: #" + this.document_id.or("unknown").string() + "\nTitle: " + this.title.or("Unknown").string()
+              } else if this.event == "document_processing_failed" {
+                "❌ Paperless document processing failed\n\nDocument: #" + this.document_id.or("unknown").string() + "\nTitle: " + this.title.or("Unknown").string() + "\nError: " + this.error.or(this.message).or("Unknown error").string()
+              } else if this.event == "argocd_deployed" {
+                "🚀 Argo CD: приложение обновилось\n\nApplication: " + this.application.string() + "\nProject: " + this.project.string() + "\nRevision: " + this.revision.string() + "\nHealth: " + this.health.string()
+              } else if this.event == "argocd_sync_failed" {
+                "⚠️ Argo CD: ошибка обновления\n\nApplication: " + this.application.string() + "\nProject: " + this.project.string() + "\nRevision: " + this.revision.string() + "\nHealth: " + this.health.string()
+              } else if this.status == "firing" {
+                "🔴 Argo CD: приложение недоступно\n\nApplication: " + this.alerts.0.labels.name.string() + "\nProject: " + this.alerts.0.labels.project.string() + "\nСостояние сохраняется больше 2 минут"
+              } else if this.status == "resolved" {
+                "✅ Argo CD: приложение восстановилось\n\nApplication: " + this.alerts.0.labels.name.string() + "\nProject: " + this.alerts.0.labels.project.string()
+              } else {
+                "🔔 Событие\n\n" + this.format_json()
+              }
+            }
 
     output:
       http_client:
@@ -89,8 +103,8 @@ data:
         batch_as_multipart: false
 
     tests:
-      - name: canonical token authenticates and routes Argo CD
-        target_processors: /pipeline/processors
+      - name: canonical token authenticates
+        target_processors: /input/processors
         environment:
           EVENT_API_TOKEN: test-token
           TELEGRAM_CHAT_ID: "-1001"
@@ -107,10 +121,10 @@ data:
             metadata:
               X-Event-Token: test-token
         output_batches:
-          - - bloblang: 'this.chat_id == "-1001" && this.message_thread_id == 10 && this.text.contains("Argo CD") && @auth_valid == "true"'
+          - - bloblang: 'this.event == "argocd_deployed" && @auth_valid == "true"'
 
-      - name: lowercase token authenticates and routes Paperless completion
-        target_processors: /pipeline/processors
+      - name: lowercase token authenticates
+        target_processors: /input/processors
         environment:
           EVENT_API_TOKEN: test-token
           TELEGRAM_CHAT_ID: "-1001"
@@ -127,10 +141,10 @@ data:
             metadata:
               x-event-token: test-token
         output_batches:
-          - - bloblang: 'this.chat_id == "-1001" && this.message_thread_id == 20 && this.text.contains("processor_run_completed") && @auth_valid == "true"'
+          - - bloblang: 'this.event == "processor_run_completed" && @auth_valid == "true"'
 
       - name: canonical bearer authenticates
-        target_processors: /pipeline/processors
+        target_processors: /input/processors
         environment:
           EVENT_API_TOKEN: test-token
           TELEGRAM_CHAT_ID: "-1001"
@@ -143,10 +157,10 @@ data:
             metadata:
               Authorization: Bearer test-token
         output_batches:
-          - - bloblang: 'this.message_thread_id == 30 && @auth_valid == "true"'
+          - - bloblang: 'this.event == "generic_event" && @auth_valid == "true"'
 
       - name: lowercase bearer authenticates
-        target_processors: /pipeline/processors
+        target_processors: /input/processors
         environment:
           EVENT_API_TOKEN: test-token
           TELEGRAM_CHAT_ID: "-1001"
@@ -159,10 +173,10 @@ data:
             metadata:
               authorization: Bearer test-token
         output_batches:
-          - - bloblang: 'this.message_thread_id == 30 && @auth_valid == "true"'
+          - - bloblang: 'this.event == "generic_event" && @auth_valid == "true"'
 
       - name: missing token is rejected
-        target_processors: /pipeline/processors
+        target_processors: /input/processors
         environment:
           EVENT_API_TOKEN: test-token
           TELEGRAM_CHAT_ID: "-1001"
@@ -175,7 +189,7 @@ data:
         output_batches: []
 
       - name: incorrect token is rejected
-        target_processors: /pipeline/processors
+        target_processors: /input/processors
         environment:
           EVENT_API_TOKEN: test-token
           TELEGRAM_CHAT_ID: "-1001"
@@ -188,3 +202,86 @@ data:
             metadata:
               X-Event-Token: wrong-token
         output_batches: []
+
+      - name: Argo CD event routes to Argo CD thread
+        target_processors: /pipeline/processors
+        environment:
+          TELEGRAM_CHAT_ID: "-1001"
+          TELEGRAM_MESSAGE_THREAD_ID_ARGOCD: "10"
+          TELEGRAM_MESSAGE_THREAD_ID_PAPERLESS: "20"
+          TELEGRAM_MESSAGE_THREAD_ID_NOTIFICATIONS: "30"
+        input_batch:
+          - json_content:
+              event: argocd_deployed
+              application: paperless
+              project: applications
+              revision: deadbeef
+              health: Healthy
+        output_batches:
+          - - bloblang: 'this.chat_id == "-1001" && this.message_thread_id == 10 && this.text.contains("Argo CD")'
+
+      - name: Paperless completion routes to Paperless thread
+        target_processors: /pipeline/processors
+        environment:
+          TELEGRAM_CHAT_ID: "-1001"
+          TELEGRAM_MESSAGE_THREAD_ID_ARGOCD: "10"
+          TELEGRAM_MESSAGE_THREAD_ID_PAPERLESS: "20"
+          TELEGRAM_MESSAGE_THREAD_ID_NOTIFICATIONS: "30"
+        input_batch:
+          - json_content:
+              topic: paperless
+              event: processor_run_completed
+              processed: 0
+              failed: 0
+              skipped: 3
+        output_batches:
+          - - bloblang: 'this.chat_id == "-1001" && this.message_thread_id == 20 && this.text.contains("Paperless metadata run completed") && this.text.contains("Skipped: 3")'
+
+      - name: Processed document has a readable English message
+        target_processors: /pipeline/processors
+        environment:
+          TELEGRAM_CHAT_ID: "-1001"
+          TELEGRAM_MESSAGE_THREAD_ID_ARGOCD: "10"
+          TELEGRAM_MESSAGE_THREAD_ID_PAPERLESS: "20"
+          TELEGRAM_MESSAGE_THREAD_ID_NOTIFICATIONS: "30"
+        input_batch:
+          - json_content:
+              topic: paperless
+              event: document_processed
+              document_id: 452
+              title: September payroll statement
+        output_batches:
+          - - bloblang: 'this.message_thread_id == 20 && this.text.contains("Paperless document processed") && this.text.contains("Document: #452") && this.text.contains("September payroll statement")'
+
+      - name: Failed document has a readable English message
+        target_processors: /pipeline/processors
+        environment:
+          TELEGRAM_CHAT_ID: "-1001"
+          TELEGRAM_MESSAGE_THREAD_ID_ARGOCD: "10"
+          TELEGRAM_MESSAGE_THREAD_ID_PAPERLESS: "20"
+          TELEGRAM_MESSAGE_THREAD_ID_NOTIFICATIONS: "30"
+        input_batch:
+          - json_content:
+              topic: paperless
+              event: document_processing_failed
+              document_id: 453
+              title: Broken document
+              error: LLM request failed
+        output_batches:
+          - - bloblang: 'this.message_thread_id == 20 && this.text.contains("Paperless document processing failed") && this.text.contains("Document: #453") && this.text.contains("LLM request failed")'
+
+      - name: Created correspondents have a readable English message
+        target_processors: /pipeline/processors
+        environment:
+          TELEGRAM_CHAT_ID: "-1001"
+          TELEGRAM_MESSAGE_THREAD_ID_ARGOCD: "10"
+          TELEGRAM_MESSAGE_THREAD_ID_PAPERLESS: "20"
+          TELEGRAM_MESSAGE_THREAD_ID_NOTIFICATIONS: "30"
+        input_batch:
+          - json_content:
+              topic: paperless
+              event: correspondents_created
+              correspondents:
+                - Example GmbH
+        output_batches:
+          - - bloblang: 'this.message_thread_id == 20 && this.text.contains("Paperless correspondents created") && this.text.contains("Example GmbH")'
