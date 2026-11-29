@@ -6,7 +6,7 @@ metadata:
   labels:
     app.kubernetes.io/name: paperless-metadata-processor
 spec:
-  schedule: "*/5 * * * *"
+  schedule: "*/15 * * * *"
   timeZone: Europe/Berlin
   suspend: true
   concurrencyPolicy: Forbid
@@ -36,7 +36,7 @@ spec:
               type: RuntimeDefault
           containers:
             - name: processor
-              image: ghcr.io/vasary/paperless-metadata-processor:0.1.2
+              image: ghcr.io/vasary/paperless-metadata-processor:0.1.4
               imagePullPolicy: IfNotPresent
               args:
                 - process
