@@ -4,6 +4,7 @@ metadata:
   name: telegram-event-notifier
   namespace: notifications
   annotations:
+    configmap.reloader.stakater.com/reload: telegram-event-notifier
     secret.reloader.stakater.com/reload: telegram-event-notifier-credentials
   labels:
     app.kubernetes.io/name: telegram-event-notifier
@@ -25,6 +26,8 @@ spec:
         runAsNonRoot: true
         runAsUser: 10001
         runAsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: redpanda-connect
           image: docker.redpanda.com/redpandadata/connect:4.115.1

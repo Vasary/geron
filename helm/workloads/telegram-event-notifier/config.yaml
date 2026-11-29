@@ -26,7 +26,8 @@ data:
     pipeline:
       processors:
         - mapping: |
-            root = if meta("x-event-token") != env("EVENT_API_TOKEN") {
+            let bearer = "Bearer " + env("EVENT_API_TOKEN")
+            root = if meta("x-event-token") != env("EVENT_API_TOKEN") && meta("authorization") != $bearer {
               deleted()
             } else {
               this
@@ -38,8 +39,16 @@ data:
               "message_thread_id": env("TELEGRAM_MESSAGE_THREAD_ID").number(),
               "text": if this.event == "correspondents_created" {
                 "🆕 Создан корреспондент\n\nНазвание: " + $names
+              } else if this.event == "argocd_deployed" {
+                "🚀 Argo CD: приложение обновилось\n\nApplication: " + this.application.string() + "\nProject: " + this.project.string() + "\nRevision: " + this.revision.string() + "\nHealth: " + this.health.string()
+              } else if this.event == "argocd_sync_failed" {
+                "⚠️ Argo CD: ошибка обновления\n\nApplication: " + this.application.string() + "\nProject: " + this.project.string() + "\nRevision: " + this.revision.string() + "\nHealth: " + this.health.string()
+              } else if this.status == "firing" {
+                "🔴 Argo CD: приложение недоступно\n\nApplication: " + this.alerts.0.labels.name.string() + "\nProject: " + this.alerts.0.labels.project.string() + "\nСостояние сохраняется больше 2 минут"
+              } else if this.status == "resolved" {
+                "✅ Argo CD: приложение восстановилось\n\nApplication: " + this.alerts.0.labels.name.string() + "\nProject: " + this.alerts.0.labels.project.string()
               } else {
-                "🔔 Событие: " + this.event.string() + "\n\n" + this.format_json()
+                "🔔 Событие\n\n" + this.format_json()
               }
             }
 

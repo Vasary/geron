@@ -1,0 +1,30 @@
+apiVersion: monitoring.coreos.com/v1alpha1
+kind: AlertmanagerConfig
+metadata:
+  name: argocd-application-health
+  namespace: monitoring
+spec:
+  route:
+    receiver: telegram-event-notifier
+    groupBy:
+      - alertname
+      - name
+    groupWait: 0s
+    groupInterval: 5m
+    repeatInterval: 24h
+    matchers:
+      - name: alertname
+        matchType: "="
+        value: ArgoApplicationUnavailable
+  receivers:
+    - name: telegram-event-notifier
+      webhookConfigs:
+        - url: http://telegram-event-notifier.notifications.svc.cluster.vasary.org:4195/events
+          sendResolved: true
+          timeout: 5s
+          httpConfig:
+            authorization:
+              type: Bearer
+              credentials:
+                name: telegram-event-notifier-auth
+                key: token

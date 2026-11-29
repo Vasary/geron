@@ -1,0 +1,23 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: argocd-application-health
+  namespace: monitoring
+  labels:
+    release: kube-prometheus-stack
+spec:
+  groups:
+    - name: argocd-application-health
+      rules:
+        - alert: ArgoApplicationUnavailable
+          expr: |
+            max by (name, project, dest_namespace) (
+              argocd_app_info{health_status=~"Degraded|Missing|Unknown"}
+            ) == 1
+          for: 2m
+          labels:
+            severity: critical
+            component: argocd
+          annotations:
+            summary: Argo CD application {{ $labels.name }} is unavailable
+            description: Application {{ $labels.name }} in project {{ $labels.project }} has been unhealthy for more than two minutes.

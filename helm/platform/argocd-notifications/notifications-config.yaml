@@ -1,0 +1,69 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: argocd-notifications-cm
+  namespace: argocd
+  labels:
+    app.kubernetes.io/component: notifications-controller
+    app.kubernetes.io/name: argocd-notifications-controller
+    app.kubernetes.io/part-of: argocd
+data:
+  service.webhook.telegram-event-notifier: |
+    url: http://telegram-event-notifier.notifications.svc.cluster.vasary.org:4195/events
+    headers:
+      - name: Content-Type
+        value: application/json
+      - name: X-Event-Token
+        value: $event-api-token
+    retryWaitMin: 1s
+    retryWaitMax: 10s
+    retryMax: 5
+
+  template.telegram-app-deployed: |
+    webhook:
+      telegram-event-notifier:
+        method: POST
+        body: |
+          {
+            "event": "argocd_deployed",
+            "application": "{{.app.metadata.name}}",
+            "project": "{{.app.spec.project}}",
+            "revision": "{{.app.status.operationState.syncResult.revision}}",
+            "health": "{{.app.status.health.status}}",
+            "sync": "{{.app.status.sync.status}}"
+          }
+
+  template.telegram-app-sync-failed: |
+    webhook:
+      telegram-event-notifier:
+        method: POST
+        body: |
+          {
+            "event": "argocd_sync_failed",
+            "application": "{{.app.metadata.name}}",
+            "project": "{{.app.spec.project}}",
+            "revision": "{{.app.status.operationState.syncResult.revision}}",
+            "health": "{{.app.status.health.status}}",
+            "sync": "{{.app.status.sync.status}}"
+          }
+
+  trigger.on-deployed: |
+    - description: Application is synced and healthy on a new revision.
+      oncePer: app.status.operationState?.syncResult?.revision
+      send:
+        - telegram-app-deployed
+      when: app.status.operationState != nil and app.status.operationState.phase in ['Succeeded'] and app.status.health.status == 'Healthy' and time.Now().Sub(time.Parse(app.status.operationState.finishedAt)).Minutes() < 15
+
+  trigger.on-sync-failed: |
+    - description: Application synchronization failed.
+      oncePer: app.status.operationState?.syncResult?.revision
+      send:
+        - telegram-app-sync-failed
+      when: app.status.operationState != nil and app.status.operationState.phase in ['Error', 'Failed']
+
+  subscriptions: |
+    - recipients:
+        - telegram-event-notifier
+      triggers:
+        - on-deployed
+        - on-sync-failed
