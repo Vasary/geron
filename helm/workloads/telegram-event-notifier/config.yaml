@@ -69,27 +69,24 @@ data:
                     root = {
                       "error": "unauthorized"
                     }
+                - sync_response: {}
+                - mapping: |
+                    root = deleted()
 
     output:
-      switch:
-        cases:
-          - check: meta("auth_valid") == "true"
-            output:
-              http_client:
-                url: https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage
-                verb: POST
-                headers:
-                  Content-Type: application/json
-                timeout: 5s
-                retry_period: 5s
-                max_retry_backoff: 5m
-                retries: 3
-                backoff_on:
-                  - 429
-                max_in_flight: 1
-                batch_as_multipart: false
-          - output:
-              sync_response: {}
+      http_client:
+        url: https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage
+        verb: POST
+        headers:
+          Content-Type: application/json
+        timeout: 5s
+        retry_period: 5s
+        max_retry_backoff: 5m
+        retries: 3
+        backoff_on:
+          - 429
+        max_in_flight: 1
+        batch_as_multipart: false
 
     tests:
       - name: canonical token authenticates and routes Argo CD
@@ -175,8 +172,7 @@ data:
         input_batch:
           - json_content:
               event: generic_event
-        output_batches:
-          - - bloblang: 'this.error == "unauthorized" && @auth_valid == "false"'
+        output_batches: []
 
       - name: incorrect token is rejected
         target_processors: /pipeline/processors
@@ -191,5 +187,4 @@ data:
               event: generic_event
             metadata:
               X-Event-Token: wrong-token
-        output_batches:
-          - - bloblang: 'this.error == "unauthorized" && @auth_valid == "false"'
+        output_batches: []
