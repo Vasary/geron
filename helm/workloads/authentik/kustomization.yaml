@@ -16,6 +16,7 @@ resources:
   - paperless-blueprint.yaml
   - postgres-backup.yaml
   - proxy-outpost-blueprint.yaml
+  - retired-applications-blueprint.yaml
   - redis-storage.yaml
   - redis-workload.yaml
   - seafile-blueprint.yaml
