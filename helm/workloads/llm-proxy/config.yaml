@@ -25,12 +25,16 @@ data:
         litellm_params:
           model: chatgpt/gpt-6-luna
           litellm_credential_name: chatgpt-subscription
+          additional_drop_params:
+            - previous_response_id
         model_info:
           mode: responses
       - model_name: sol
         litellm_params:
           model: chatgpt/gpt-6.2-sol
           litellm_credential_name: chatgpt-subscription
+          additional_drop_params:
+            - previous_response_id
         model_info:
           mode: responses
       - model_name: jina-v5-small-retrieval
