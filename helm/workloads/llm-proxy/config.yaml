@@ -11,6 +11,9 @@ data:
       ui_access_mode: admin_only
       default_team_disabled: true
       disable_env_credential_login: true
+      background_health_checks: true
+      health_check_interval: 300
+      health_check_details: true
     litellm_settings:
       drop_params: true
       set_verbose: false
