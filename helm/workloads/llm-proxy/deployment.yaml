@@ -41,6 +41,15 @@ spec:
                 secretKeyRef:
                   name: llm-proxy-postgres-local-app
                   key: uri
+            - name: REDIS_HOST
+              value: llm-proxy-redis
+            - name: REDIS_PORT
+              value: "6379"
+            - name: REDIS_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: llm-proxy-secrets
+                  key: REDIS_PASSWORD
             - name: PROXY_BASE_URL
               value: https://llm-proxy.vasary.org
             - name: GENERIC_AUTHORIZATION_ENDPOINT

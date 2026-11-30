@@ -14,6 +14,11 @@ the credential in place. No ChatGPT password is stored in Git or Kubernetes.
 A separate LiteLLM virtual key controls access to the gateway and must allow
 the `luna` and `sol` aliases.
 
+LiteLLM uses the dedicated `llm-proxy-redis` instance managed by Redis
+Operator for shared router and coordination state. Response caching is not
+enabled. The Redis password is stored in the encrypted `llm-proxy-secrets`
+Secret.
+
 The `chatgpt-subscription` credential is declared in `config.yaml`; both model
 aliases reference it through `litellm_credential_name`. It appears in the
 LiteLLM Credentials page as config-owned and is intentionally read-only in the
