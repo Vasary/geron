@@ -69,12 +69,13 @@ AI platform:
 - MCP AdGuard Home: `http://mcp-adguard.mcp.svc.cluster.vasary.org:3100/mcp`
 
 The AdGuard MCP uses `@fcannizzaro/mcp-adguard-home@1.0.6` through
-`supercorp/supergateway:4.2.0` on an internal ClusterIP Service, without Ingress.
+`supercorp/supergateway:4.3.0` on an internal ClusterIP Service, without Ingress.
 An init container installs the pinned MCP package into an ephemeral volume;
 starting a new pod requires access to the npm registry.
 Credentials and the gateway API key are stored in `helm/secrets/mcp-adguard.sops.yaml`
-in the `mcp` namespace. Apply encrypted secrets with `make -C helm deploy-secrets`
-before syncing the application.
+in the `mcp` namespace; the gateway key is mirrored into the LiteLLM SOPS secret.
+Set or rotate all values with `make -C helm mcp-adguard-credentials`, then apply
+encrypted secrets with `make -C helm deploy-secrets` before syncing the application.
 ExternalDNS owns the Ingress DNS rewrite rules; preserve these and other existing
 rules when changing AdGuard filtering rules through MCP.
 

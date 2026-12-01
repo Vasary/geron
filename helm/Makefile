@@ -15,7 +15,7 @@ BACKUP_ARGS ?=
 
 .DEFAULT_GOAL := help
 
-.PHONY: help validate deploy deploy-secrets backups authentik-blueprints argocd-password authentik-bootstrap-password authentik-password
+.PHONY: help validate deploy deploy-secrets backups authentik-blueprints argocd-password authentik-bootstrap-password mcp-adguard-credentials authentik-password
 
 help:
 	@printf '%s\n' \
@@ -27,6 +27,7 @@ help:
 		'  make authentik-blueprints Apply Authentik SSO blueprints manually' \
 		'  make argocd-password Generate encrypted break-glass Argo CD admin password' \
 		'  make authentik-bootstrap-password Generate encrypted Authentik bootstrap admin password' \
+		'  make mcp-adguard-credentials Set encrypted AdGuard Home MCP credentials' \
 		'  make authentik-password Reset live Authentik admin password and update bootstrap secret' \
 		'' \
 		'Variables:' \
@@ -112,6 +113,9 @@ argocd-password:
 
 authentik-bootstrap-password:
 	@SOPS_AGE_KEY_FILE="$(SOPS_AGE_KEY_FILE)" bash scripts/set-authentik-admin-password.sh --sops-only "$(AUTHENTIK_SECRET_FILE)" "$(AUTHENTIK_ADMIN_USER)"
+
+mcp-adguard-credentials:
+	@SOPS_AGE_KEY_FILE="$(SOPS_AGE_KEY_FILE)" bash scripts/set-mcp-adguard-credentials.sh
 
 authentik-password:
 	@SOPS_AGE_KEY_FILE="$(SOPS_AGE_KEY_FILE)" bash scripts/set-authentik-admin-password.sh "$(AUTHENTIK_SECRET_FILE)" "$(AUTHENTIK_ADMIN_USER)"

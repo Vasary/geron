@@ -3,3 +3,4 @@ kind: Kustomization
 resources:
   - llm-models.yaml
   - llm-proxy.yaml
+  - mcp-adguard.yaml

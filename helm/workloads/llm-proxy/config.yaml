@@ -22,6 +22,13 @@ data:
       redis_host: os.environ/REDIS_HOST
       redis_port: os.environ/REDIS_PORT
       redis_password: os.environ/REDIS_PASSWORD
+    mcp_servers:
+      adguard_home:
+        url: http://mcp-adguard.mcp.svc.cluster.vasary.org:3100/mcp
+        transport: http
+        description: AdGuard Home DNS and filtering management
+        auth_type: bearer_token
+        auth_value: os.environ/MCP_ADGUARD_API_KEY
     credential_list:
       - credential_name: chatgpt-subscription
         credential_values:
