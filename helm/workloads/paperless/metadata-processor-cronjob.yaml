@@ -6,9 +6,9 @@ metadata:
   labels:
     app.kubernetes.io/name: paperless-metadata-processor
 spec:
-  schedule: "*/15 * * * *"
+  schedule: "0 12 * * *"
   timeZone: Europe/Berlin
-  suspend: true
+  suspend: false
   concurrencyPolicy: Forbid
   successfulJobsHistoryLimit: 2
   failedJobsHistoryLimit: 3
