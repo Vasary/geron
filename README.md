@@ -68,10 +68,11 @@ AI platform:
 - MCP MikroTik: `http://mcp-mikrotik.mcp.svc.cluster.vasary.org:3105/mcp`
 - MCP AdGuard Home: `http://mcp-adguard.mcp.svc.cluster.vasary.org:3100/mcp`
 
-The AdGuard MCP uses `@fcannizzaro/mcp-adguard-home@1.0.6` through
+The AdGuard MCP uses `ghcr.io/samik081/mcp-adguard-home:0.11.0` behind
 `supercorp/supergateway:4.3.0` on an internal ClusterIP Service, without Ingress.
-An init container installs the pinned MCP package into an ephemeral volume;
-starting a new pod requires access to the npm registry.
+The MCP container listens only on pod loopback; the authenticated gateway is the
+only exposed port. Enabled categories are global status, filtering, rewrites,
+statistics, and query logs. AdGuard updates and log/statistics resets are blocked.
 Credentials and the gateway API key are stored in `helm/secrets/mcp-adguard.sops.yaml`
 in the `mcp` namespace; the gateway key is mirrored into the LiteLLM SOPS secret.
 Set or rotate all values with `make -C helm mcp-adguard-credentials`, then apply

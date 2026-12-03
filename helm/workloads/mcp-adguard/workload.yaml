@@ -17,40 +17,24 @@ spec:
       labels:
         app.kubernetes.io/name: mcp-adguard
     spec:
-      initContainers:
-        - name: install-mcp
-          image: supercorp/supergateway:4.3.0@sha256:1715ae31aaa25792d8751b207428e0297a33e10fc36803a4309c41b420aab558
-          command:
-            - npm
-          args:
-            - install
-            - --prefix=/opt/mcp
-            - --ignore-scripts
-            - --no-audit
-            - --no-fund
-            - '@fcannizzaro/mcp-adguard-home@1.0.6'
-          volumeMounts:
-            - name: mcp-package
-              mountPath: /opt/mcp
       containers:
-        - name: server
-          image: supercorp/supergateway:4.3.0@sha256:1715ae31aaa25792d8751b207428e0297a33e10fc36803a4309c41b420aab558
-          args:
-            - --stdio
-            - node /opt/mcp/node_modules/@fcannizzaro/mcp-adguard-home/dist/index.mjs
-            - --outputTransport=streamableHttp
-            - --stateful
-            - --host=0.0.0.0
-            - --port=8000
-            - --healthEndpoint=/healthz
+        - name: adguard-mcp
+          image: ghcr.io/samik081/mcp-adguard-home:0.11.0@sha256:704a75ac799d078695254de29ae1859e9d0b57444416f4b1e0404cd69bc45005
           env:
             - name: TZ
               value: Europe/Berlin
-            - name: SUPERGATEWAY_API_KEY
-              valueFrom:
-                secretKeyRef:
-                  name: adguard-configuration
-                  key: mcp_api_key
+            - name: MCP_TRANSPORT
+              value: http
+            - name: MCP_HOST
+              value: 127.0.0.1
+            - name: MCP_PORT
+              value: "3000"
+            - name: ADGUARD_ACCESS_TIER
+              value: full
+            - name: ADGUARD_CATEGORIES
+              value: global,filtering,rewrites,stats,querylog
+            - name: ADGUARD_TOOL_BLACKLIST
+              value: global_begin_update,querylog_clear,stats_reset
             - name: ADGUARD_URL
               valueFrom:
                 secretKeyRef:
@@ -66,23 +50,20 @@ spec:
                 secretKeyRef:
                   name: adguard-configuration
                   key: password
-          ports:
-            - name: http
-              containerPort: 8000
-          volumeMounts:
-            - name: mcp-package
-              mountPath: /opt/mcp
-              readOnly: true
           readinessProbe:
-            httpGet:
-              path: /healthz
-              port: http
+            exec:
+              command:
+                - node
+                - -e
+                - fetch('http://127.0.0.1:3000/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))
             periodSeconds: 15
             timeoutSeconds: 5
           livenessProbe:
-            httpGet:
-              path: /healthz
-              port: http
+            exec:
+              command:
+                - node
+                - -e
+                - fetch('http://127.0.0.1:3000/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))
             initialDelaySeconds: 30
             periodSeconds: 30
             timeoutSeconds: 5
@@ -92,9 +73,46 @@ spec:
               memory: 128Mi
             limits:
               memory: 512Mi
-      volumes:
-        - name: mcp-package
-          emptyDir: {}
+        - name: gateway
+          image: supercorp/supergateway:4.3.0@sha256:1715ae31aaa25792d8751b207428e0297a33e10fc36803a4309c41b420aab558
+          args:
+            - --streamableHttp
+            - http://127.0.0.1:3000
+            - --outputTransport=streamableHttp
+            - --stateful
+            - --host=0.0.0.0
+            - --port=8000
+            - --healthEndpoint=/healthz
+          env:
+            - name: TZ
+              value: Europe/Berlin
+            - name: SUPERGATEWAY_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: adguard-configuration
+                  key: mcp_api_key
+          ports:
+            - name: gateway
+              containerPort: 8000
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: gateway
+            periodSeconds: 15
+            timeoutSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: gateway
+            initialDelaySeconds: 30
+            periodSeconds: 30
+            timeoutSeconds: 5
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              memory: 256Mi
 ---
 apiVersion: v1
 kind: Service
@@ -109,4 +127,4 @@ spec:
   ports:
     - name: http
       port: 3100
-      targetPort: http
+      targetPort: gateway
