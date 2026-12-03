@@ -17,6 +17,21 @@ Example body:
 {"correspondents":["Example GmbH"],"event":"correspondents_created"}
 ```
 
+Paperless producers may provide a ready-to-send `text` for any Paperless event.
+The notifier publishes it unchanged and forwards `parse_mode` only when it is
+`HTML` or `MarkdownV2`. Events without `text` continue to use the built-in
+fallback templates. Producers must escape dynamic values for their selected
+Telegram parse mode.
+
+```json
+{
+  "topic": "paperless",
+  "event": "document_processed",
+  "text": "<b>✅ Document processed</b>\n<a href=\"https://docs.example/documents/452/details\">Open document</a>",
+  "parse_mode": "HTML"
+}
+```
+
 The endpoint returns `202` after Redpanda Connect persists the event in its
 SQLite buffer. Delivery to Telegram continues asynchronously and is retried on
 failure.

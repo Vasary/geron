@@ -56,9 +56,12 @@ data:
       processors:
         - mapping: |
             let names = this.correspondents.or([]).map_each(name -> name.string()).join(", ")
+            let is_paperless = this.topic == "paperless" || this.event == "correspondents_created" || this.event == "processor_run_completed" || this.event == "document_processed" || this.event == "document_processing_failed"
+            let producer_text = this.text.or("").string()
+            let requested_parse_mode = this.parse_mode.or("").string()
             let thread_id = if this.event == "argocd_deployed" || this.event == "argocd_sync_failed" || this.status == "firing" || this.status == "resolved" {
               env("TELEGRAM_MESSAGE_THREAD_ID_ARGOCD")
-            } else if this.topic == "paperless" || this.event == "correspondents_created" {
+            } else if $is_paperless {
               env("TELEGRAM_MESSAGE_THREAD_ID_PAPERLESS")
             } else {
               env("TELEGRAM_MESSAGE_THREAD_ID_NOTIFICATIONS")
@@ -66,7 +69,14 @@ data:
             root = {
               "chat_id": env("TELEGRAM_CHAT_ID"),
               "message_thread_id": $thread_id.number(),
-              "text": if this.event == "correspondents_created" {
+              "parse_mode": if $is_paperless && ($requested_parse_mode == "HTML" || $requested_parse_mode == "MarkdownV2") {
+                $requested_parse_mode
+              } else {
+                deleted()
+              },
+              "text": if $is_paperless && $producer_text != "" {
+                $producer_text
+              } else if this.event == "correspondents_created" {
                 "🆕 Paperless correspondents created\n\nNames: " + $names
               } else if this.event == "processor_run_completed" {
                 "✅ Paperless metadata run completed\n\nProcessed: " + this.processed.or(0).string() + "\nFailed: " + this.failed.or(0).string() + "\nSkipped: " + this.skipped.or(0).string()
@@ -252,6 +262,39 @@ data:
               title: September payroll statement
         output_batches:
           - - bloblang: 'this.message_thread_id == 20 && this.text.contains("Paperless document processed") && this.text.contains("Document: #452") && this.text.contains("September payroll statement")'
+
+      - name: Paperless producer controls ready HTML message
+        target_processors: /pipeline/processors
+        environment:
+          TELEGRAM_CHAT_ID: "-1001"
+          TELEGRAM_MESSAGE_THREAD_ID_ARGOCD: "10"
+          TELEGRAM_MESSAGE_THREAD_ID_PAPERLESS: "20"
+          TELEGRAM_MESSAGE_THREAD_ID_NOTIFICATIONS: "30"
+        input_batch:
+          - json_content:
+              topic: paperless
+              event: document_processed
+              document_id: 452
+              text: '<b>✅ Документ успешно обработан</b>\n<a href="https://docs.example/documents/452/details">Открыть документ</a>'
+              parse_mode: HTML
+        output_batches:
+          - - bloblang: 'this.message_thread_id == 20 && this.text == "<b>✅ Документ успешно обработан</b>\\n<a href=\"https://docs.example/documents/452/details\">Открыть документ</a>" && this.parse_mode == "HTML"'
+
+      - name: Paperless producer cannot pass unsupported parse mode
+        target_processors: /pipeline/processors
+        environment:
+          TELEGRAM_CHAT_ID: "-1001"
+          TELEGRAM_MESSAGE_THREAD_ID_ARGOCD: "10"
+          TELEGRAM_MESSAGE_THREAD_ID_PAPERLESS: "20"
+          TELEGRAM_MESSAGE_THREAD_ID_NOTIFICATIONS: "30"
+        input_batch:
+          - json_content:
+              topic: paperless
+              event: processor_run_completed
+              text: Ready message
+              parse_mode: Markdown
+        output_batches:
+          - - bloblang: 'this.message_thread_id == 20 && this.text == "Ready message" && this.parse_mode == null'
 
       - name: Failed document has a readable English message
         target_processors: /pipeline/processors
