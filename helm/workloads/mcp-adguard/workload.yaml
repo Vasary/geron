@@ -74,7 +74,7 @@ spec:
             limits:
               memory: 512Mi
         - name: gateway
-          image: supercorp/supergateway:4.3.0@sha256:1715ae31aaa25792d8751b207428e0297a33e10fc36803a4309c41b420aab558
+          image: supercorp/supergateway:4.4.0@sha256:eff194bad4cf99ad1e5dff0de47ce526b2f1af0eaaf6a4033fa45033ca340e36
           args:
             - --streamableHttp
             - http://127.0.0.1:3000
