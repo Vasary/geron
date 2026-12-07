@@ -45,7 +45,7 @@ spec:
                 - --limit
                 - $(PROCESS_LIMIT)
                 - --model
-                - luna
+                - gpt-6-luna
                 - --apply
               envFrom:
                 - secretRef:

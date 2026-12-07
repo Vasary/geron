@@ -36,7 +36,7 @@ data:
         credential_info:
           custom_llm_provider: chatgpt
     model_list:
-      - model_name: luna
+      - model_name: gpt-6-luna
         litellm_params:
           model: chatgpt/gpt-6-luna
           litellm_credential_name: chatgpt-subscription
@@ -44,9 +44,65 @@ data:
             - previous_response_id
         model_info:
           mode: responses
-      - model_name: sol
+      - model_name: gpt-6.2-sol
         litellm_params:
           model: chatgpt/gpt-6.2-sol
+          litellm_credential_name: chatgpt-subscription
+          additional_drop_params:
+            - previous_response_id
+        model_info:
+          mode: responses
+      - model_name: gpt-5.6-sol
+        litellm_params:
+          model: chatgpt/gpt-5.6-sol
+          litellm_credential_name: chatgpt-subscription
+          additional_drop_params:
+            - previous_response_id
+        model_info:
+          mode: responses
+      - model_name: gpt-6.1-sol
+        litellm_params:
+          model: chatgpt/gpt-6.1-sol
+          litellm_credential_name: chatgpt-subscription
+          additional_drop_params:
+            - previous_response_id
+        model_info:
+          mode: responses
+      - model_name: gpt-6.1-terra
+        litellm_params:
+          model: chatgpt/gpt-6.1-terra
+          litellm_credential_name: chatgpt-subscription
+          additional_drop_params:
+            - previous_response_id
+        model_info:
+          mode: responses
+      - model_name: gpt-6-sol
+        litellm_params:
+          model: chatgpt/gpt-6-sol
+          litellm_credential_name: chatgpt-subscription
+          additional_drop_params:
+            - previous_response_id
+        model_info:
+          mode: responses
+      - model_name: gpt-6-astra
+        litellm_params:
+          model: chatgpt/gpt-6-astra
+          litellm_credential_name: chatgpt-subscription
+          additional_drop_params:
+            - previous_response_id
+        model_info:
+          mode: responses
+      - model_name: gpt-5.6-terra
+        litellm_params:
+          model: chatgpt/gpt-5.6-terra
+          litellm_credential_name: chatgpt-subscription
+          additional_drop_params:
+            - previous_response_id
+        model_info:
+          mode: responses
+      - model_name: gpt-5.6-luna
+        litellm_params:
+          model: chatgpt/gpt-5.6-luna
           litellm_credential_name: chatgpt-subscription
           additional_drop_params:
             - previous_response_id

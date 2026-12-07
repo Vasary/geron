@@ -2,27 +2,35 @@
 
 ## ChatGPT subscription models
 
-The `luna` and `sol` model aliases use the ChatGPT subscription connected to
-the LiteLLM proxy:
+The following models use the ChatGPT subscription connected to the LiteLLM
+proxy:
 
-- `luna` routes to `chatgpt/gpt-6-luna`.
-- `sol` routes to `chatgpt/gpt-6.2-sol`.
+- `gpt-6-luna` routes to `chatgpt/gpt-6-luna`.
+- `gpt-6.2-sol` routes to `chatgpt/gpt-6.2-sol`.
+- `gpt-5.6-sol` routes to `chatgpt/gpt-5.6-sol`.
+- `gpt-6.1-sol` routes to `chatgpt/gpt-6.1-sol`.
+- `gpt-6.1-terra` routes to `chatgpt/gpt-6.1-terra`.
+- `gpt-6-sol` routes to `chatgpt/gpt-6-sol`.
+- `gpt-6-astra` routes to `chatgpt/gpt-6-astra`.
+- `gpt-5.6-terra` routes to `chatgpt/gpt-5.6-terra`.
+- `gpt-5.6-luna` routes to `chatgpt/gpt-5.6-luna`.
 
 LiteLLM authenticates with the ChatGPT OAuth device flow. It stores the
 generated `auth.json` on the `llm-proxy-chatgpt-credentials` PVC and refreshes
 the credential in place. No ChatGPT password is stored in Git or Kubernetes.
 A separate LiteLLM virtual key controls access to the gateway and must allow
-the `luna` and `sol` aliases.
+the required model aliases.
 
 LiteLLM uses the dedicated `llm-proxy-redis` instance managed by Redis
 Operator for shared router and coordination state. Response caching is not
 enabled. The Redis password is stored in the encrypted `llm-proxy-secrets`
 Secret.
 
-The `chatgpt-subscription` credential is declared in `config.yaml`; both model
-aliases reference it through `litellm_credential_name`. It appears in the
-LiteLLM Credentials page as config-owned and is intentionally read-only in the
-UI. The credential contains only the path to `auth.json`, not the OAuth tokens.
+The `chatgpt-subscription` credential is declared in `config.yaml`; all
+subscription-backed models reference it through `litellm_credential_name`. It
+appears in the LiteLLM Credentials page as config-owned and is intentionally
+read-only in the UI. The credential contains only the path to `auth.json`, not
+the OAuth tokens.
 
 The proxy cannot run the interactive device flow from an HTTP worker. Perform
 the initial login once in a separate process inside the running pod:
@@ -63,7 +71,7 @@ Clients use the regular LiteLLM Responses endpoint and do not need a ChatGPT
 login of their own:
 
 ```toml
-model = "luna"
+model = "gpt-6-luna"
 model_provider = "litellm"
 
 [model_providers.litellm]

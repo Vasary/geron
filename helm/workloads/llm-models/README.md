@@ -14,6 +14,7 @@ configured client.
 
 Create a LiteLLM service-account virtual key restricted to these models:
 
+- `gpt-6-luna`
 - `jina-v5-small-retrieval`
 
 Store it as `stringData.PAPERLESS_AI_LLM_API_KEY` in

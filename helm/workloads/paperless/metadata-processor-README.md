@@ -1,9 +1,9 @@
 # Paperless metadata processor
 
-The processor is configured to run every five minutes using the `luna` model
-exposed by LiteLLM, but the CronJob remains suspended until it is explicitly
-enabled. Each run uses `--apply`, so accepted metadata is written back to
-Paperless.
+The processor is configured to run every five minutes using the `gpt-6-luna`
+model exposed by LiteLLM, but the CronJob remains suspended until it is
+explicitly enabled. Each run uses `--apply`, so accepted metadata is written
+back to Paperless.
 
 Runtime connections use cluster-internal endpoints:
 
