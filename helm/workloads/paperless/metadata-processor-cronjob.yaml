@@ -50,6 +50,12 @@ spec:
               envFrom:
                 - secretRef:
                     name: paperless-metadata-processor
+              env:
+                - name: LITELLM_API_KEY
+                  valueFrom:
+                    secretKeyRef:
+                      name: paperless-secrets
+                      key: PAPERLESS_AI_LLM_API_KEY
               resources:
                 requests:
                   cpu: 50m

@@ -15,6 +15,9 @@ Runtime credentials are stored in
 `helm/secrets/paperless-metadata-processor.sops.yaml`. The application JSON is
 stored in `helm/secrets/paperless-metadata-config.sops.yaml`, and private image
 pull credentials are stored in `helm/secrets/paperless-metadata-ghcr.sops.yaml`.
+The LiteLLM key is shared with Paperless AI and embeddings through
+`paperless-secrets/PAPERLESS_AI_LLM_API_KEY`; the CronJob exposes that value as
+`LITELLM_API_KEY` to the processor.
 
 ## Event notifier contract
 
