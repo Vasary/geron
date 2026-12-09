@@ -24,7 +24,6 @@ spec:
           args:
             - http
             - --stateless
-            - --json-response
           env:
             - name: TZ
               value: Europe/Berlin
