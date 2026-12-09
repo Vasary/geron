@@ -23,6 +23,12 @@ data:
       redis_port: os.environ/REDIS_PORT
       redis_password: os.environ/REDIS_PASSWORD
     mcp_servers:
+      argocd:
+        url: http://mcp-argocd.mcp.svc.cluster.vasary.org:3000/mcp
+        transport: http
+        description: Read-only Argo CD application and deployment inspection
+        auth_type: bearer_token
+        auth_value: os.environ/MCP_ARGOCD_API_KEY
       adguard_home:
         url: http://mcp-adguard.mcp.svc.cluster.vasary.org:3100/mcp
         transport: http

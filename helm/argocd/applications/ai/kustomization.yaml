@@ -4,3 +4,4 @@ resources:
   - llm-models.yaml
   - llm-proxy.yaml
   - mcp-adguard.yaml
+  - mcp-argocd.yaml

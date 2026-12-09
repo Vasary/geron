@@ -6,4 +6,5 @@ data:
   policy.csv: |
     g, argocd-admins, role:admin
     g, argocd-readonly, role:readonly
+    g, argocd-mcp, role:readonly
   scopes: '[groups, email]'
