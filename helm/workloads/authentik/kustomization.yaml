@@ -12,6 +12,7 @@ resources:
   - jellyfin-blueprint.yaml
   - kino-blueprint.yaml
   - llm-proxy-blueprint.yaml
+  - open-webui-blueprint.yaml
   - outline-blueprint.yaml
   - paperless-blueprint.yaml
   - postgres-backup.yaml

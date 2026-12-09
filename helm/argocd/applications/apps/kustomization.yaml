@@ -6,6 +6,7 @@ resources:
   - echo-server.yaml
   - immich.yaml
   - jellyfin.yaml
+  - open-webui.yaml
   - outline.yaml
   - paperless.yaml
   - seafile.yaml

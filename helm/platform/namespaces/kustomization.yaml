@@ -20,6 +20,7 @@ resources:
   - monitoring.yaml
   - nfs-csi.yaml
   - notifications.yaml
+  - open-webui.yaml
   - outline.yaml
   - paperless.yaml
   - redis-operator.yaml

@@ -1,0 +1,84 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: llm-proxy-key-bootstrap
+  namespace: llm-proxy
+  annotations:
+    argocd.argoproj.io/hook: PostSync
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation,HookSucceeded
+spec:
+  backoffLimit: 10
+  activeDeadlineSeconds: 600
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: llm-proxy-key-bootstrap
+    spec:
+      restartPolicy: OnFailure
+      enableServiceLinks: false
+      containers:
+        - name: bootstrap
+          image: curlimages/curl:8.17.0@sha256:43ebaa53d3806db6b1ce4353b6b26ae638ec1c167ee351524b05690f988bb20d
+          command:
+            - /bin/sh
+            - -ec
+          args:
+            - |
+              base_url=http://llm-proxy:4000
+              until curl --fail --silent "$base_url/health/readiness" >/dev/null; do
+                sleep 5
+              done
+
+              reconcile_key() {
+                key="$1"
+                payload="$2"
+                if curl --fail --silent "$base_url/key/info?key=$key" \
+                  -H "Authorization: Bearer $LITELLM_MASTER_KEY" >/dev/null; then
+                  curl --fail --silent "$base_url/key/update" \
+                    -H "Authorization: Bearer $LITELLM_MASTER_KEY" \
+                    -H 'Content-Type: application/json' \
+                    --data "$payload" >/dev/null
+                else
+                  curl --fail --silent "$base_url/key/generate" \
+                    -H "Authorization: Bearer $LITELLM_MASTER_KEY" \
+                    -H 'Content-Type: application/json' \
+                    --data "$payload" >/dev/null
+                fi
+              }
+
+              reconcile_key "$PAPERLESS_VIRTUAL_KEY" "$(printf \
+                '{\"key\":\"%s\",\"key_alias\":\"paperless-ngx\",\"models\":[\"gpt-6-luna\",\"jina-v5-small-retrieval\"],\"object_permission\":{\"mcp_servers\":[\"no-mcp-servers\"]},\"metadata\":{\"managed_by\":\"geron-gitops\"}}' \
+                "$PAPERLESS_VIRTUAL_KEY")"
+
+              reconcile_key "$OPEN_WEBUI_VIRTUAL_KEY" "$(printf \
+                '{\"key\":\"%s\",\"key_alias\":\"open-webui\",\"models\":[],\"object_permission\":{\"mcp_servers\":[\"argocd\",\"adguard_home\"]},\"metadata\":{\"managed_by\":\"geron-gitops\"}}' \
+                "$OPEN_WEBUI_VIRTUAL_KEY")"
+          env:
+            - name: LITELLM_MASTER_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: llm-proxy-secrets
+                  key: LITELLM_MASTER_KEY
+            - name: PAPERLESS_VIRTUAL_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: llm-proxy-secrets
+                  key: PAPERLESS_VIRTUAL_KEY
+            - name: OPEN_WEBUI_VIRTUAL_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: llm-proxy-secrets
+                  key: OPEN_WEBUI_VIRTUAL_KEY
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              memory: 64Mi

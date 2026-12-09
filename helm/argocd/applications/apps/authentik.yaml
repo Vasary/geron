@@ -35,6 +35,7 @@ spec:
               - authentik-blueprint-jellyfin
               - authentik-blueprint-kino
               - authentik-blueprint-llm-proxy
+              - authentik-blueprint-open-webui
               - authentik-blueprint-outline
               - authentik-blueprint-paperless
               - authentik-blueprint-proxy-outpost
