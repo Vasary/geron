@@ -60,7 +60,7 @@ spec:
             - name: ENABLE_OLLAMA_API
               value: "false"
             - name: OPENAI_API_BASE_URLS
-              value: http://llm-proxy.llm-proxy.svc.cluster.vasary.org:4000/v1
+              value: http://llm-proxy.llm-proxy.svc.cluster.vasary.org/v1
             - name: ENABLE_TOOL_SERVERS
               value: "true"
           volumeMounts:

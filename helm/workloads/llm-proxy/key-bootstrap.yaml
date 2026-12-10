@@ -24,7 +24,7 @@ spec:
             - -ec
           args:
             - |
-              base_url=http://llm-proxy:4000
+              base_url=http://llm-proxy
               until curl --fail --silent "$base_url/health/readiness" >/dev/null; do
                 sleep 5
               done
