@@ -54,6 +54,11 @@ spec:
   destination:
     server: https://kubernetes.default.svc
     namespace: coins-inventory
+  ignoreDifferences:
+    - group: apps
+      kind: Deployment
+      jsonPointers:
+        - /spec/template/metadata/annotations/reloader.stakater.com~1last-reloaded-from
   syncPolicy:
     automated:
       prune: true
@@ -61,5 +66,6 @@ spec:
     retry:
       limit: 5
     syncOptions:
+      - RespectIgnoreDifferences=true
       - CreateNamespace=true
       - SkipDryRunOnMissingResource=true
