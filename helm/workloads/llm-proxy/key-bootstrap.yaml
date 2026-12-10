@@ -47,11 +47,11 @@ spec:
               }
 
               reconcile_key "$PAPERLESS_VIRTUAL_KEY" "$(printf \
-                '{\"key\":\"%s\",\"key_alias\":\"paperless-ngx\",\"models\":[\"gpt-6-luna\",\"jina-v5-small-retrieval\"],\"object_permission\":{\"mcp_servers\":[\"no-mcp-servers\"]},\"metadata\":{\"managed_by\":\"geron-gitops\"}}' \
+                '{"key":"%s","key_alias":"paperless-ngx","models":["gpt-6-luna","jina-v5-small-retrieval"],"object_permission":{"mcp_servers":["no-mcp-servers"]},"metadata":{"managed_by":"geron-gitops"}}' \
                 "$PAPERLESS_VIRTUAL_KEY")"
 
               reconcile_key "$OPEN_WEBUI_VIRTUAL_KEY" "$(printf \
-                '{\"key\":\"%s\",\"key_alias\":\"open-webui\",\"models\":[],\"object_permission\":{\"mcp_servers\":[\"argocd\",\"adguard_home\"]},\"metadata\":{\"managed_by\":\"geron-gitops\"}}' \
+                '{"key":"%s","key_alias":"open-webui","models":[],"object_permission":{"mcp_servers":["argocd","adguard_home"]},"metadata":{"managed_by":"geron-gitops"}}' \
                 "$OPEN_WEBUI_VIRTUAL_KEY")"
           env:
             - name: LITELLM_MASTER_KEY
