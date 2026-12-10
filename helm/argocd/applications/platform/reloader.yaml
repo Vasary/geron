@@ -16,6 +16,7 @@ spec:
       values: |
         reloader:
           watchGlobally: true
+          reloadStrategy: annotations
           deployment:
             replicas: 1
   destination:
