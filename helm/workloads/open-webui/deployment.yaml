@@ -55,6 +55,8 @@ spec:
               value: https://open-webui.vasary.org/oauth/oidc/callback
             - name: ENABLE_OAUTH_PERSISTENT_CONFIG
               value: "false"
+            - name: ENABLE_PERSISTENT_CONFIG
+              value: "false"
             - name: ENABLE_SIGNUP
               value: "false"
             - name: ENABLE_OLLAMA_API
