@@ -175,6 +175,12 @@ data:
             description: LLM gateway and model access
             siteMonitor: http://llm-proxy.llm-proxy.svc.cluster.vasary.org/health/liveliness
             statusStyle: dot
+        - Open WebUI:
+            icon: open-webui.png
+            href: https://open-webui.vasary.org/
+            description: AI chat and MCP tools
+            siteMonitor: http://open-webui.open-webui.svc.cluster.vasary.org/health
+            statusStyle: dot
 
     - Documents:
         - Paperless:
