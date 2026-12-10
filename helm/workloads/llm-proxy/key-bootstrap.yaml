@@ -5,10 +5,10 @@ metadata:
   namespace: llm-proxy
   annotations:
     argocd.argoproj.io/hook: PostSync
-    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation,HookSucceeded,HookFailed
 spec:
-  backoffLimit: 10
-  activeDeadlineSeconds: 600
+  backoffLimit: 3
+  activeDeadlineSeconds: 180
   template:
     metadata:
       labels:
