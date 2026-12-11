@@ -8,6 +8,7 @@ resources:
   - redis.yaml
   - storage.yaml
   - deployment.yaml
+  - ai-config-bootstrap-job.yaml
   - service.yaml
   - ingress.yaml
   - backup.yaml

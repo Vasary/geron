@@ -4,5 +4,5 @@ components:
   - ../../platform/components/deployment-history-limit
 resources:
   - storage.yaml
-  - jina-deployment.yaml
-  - jina-service.yaml
+  - bge-m3-deployment.yaml
+  - bge-m3-service.yaml

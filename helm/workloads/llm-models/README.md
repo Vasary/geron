@@ -3,7 +3,7 @@
 This workload runs one CPU-only `llama.cpp` server behind an internal ClusterIP
 Service:
 
-- `jina-v5-small-retrieval` provides embeddings for the Paperless-ngx LLM
+- `bge-m3` provides multilingual embeddings for the Paperless-ngx LLM
   index. It has two parallel slots.
 
 Model files are downloaded by `llama-server` into persistent NVMe-backed
@@ -15,7 +15,7 @@ configured client.
 Create a LiteLLM service-account virtual key restricted to these models:
 
 - `gpt-6-luna`
-- `jina-v5-small-retrieval`
+- `bge-m3`
 
 Store it as `stringData.PAPERLESS_AI_LLM_API_KEY` in
 `helm/secrets/paperless.sops.yaml` using SOPS. The Paperless secret references
