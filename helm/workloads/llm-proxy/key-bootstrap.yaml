@@ -25,21 +25,22 @@ spec:
           args:
             - |
               base_url=http://llm-proxy
-              until curl --fail --silent "$base_url/health/readiness" >/dev/null; do
+              curl_args="--fail --silent --show-error --connect-timeout 5 --max-time 30"
+              until curl $curl_args "$base_url/health/readiness" >/dev/null; do
                 sleep 5
               done
 
               reconcile_key() {
                 key="$1"
                 payload="$2"
-                if curl --fail --silent "$base_url/key/info?key=$key" \
+                if curl $curl_args --retry 5 --retry-all-errors "$base_url/key/info?key=$key" \
                   -H "Authorization: Bearer $LITELLM_MASTER_KEY" >/dev/null; then
-                  curl --fail --silent "$base_url/key/update" \
+                  curl $curl_args --retry 5 --retry-all-errors "$base_url/key/update" \
                     -H "Authorization: Bearer $LITELLM_MASTER_KEY" \
                     -H 'Content-Type: application/json' \
                     --data "$payload" >/dev/null
                 else
-                  curl --fail --silent "$base_url/key/generate" \
+                  curl $curl_args --retry 5 --retry-all-errors "$base_url/key/generate" \
                     -H "Authorization: Bearer $LITELLM_MASTER_KEY" \
                     -H 'Content-Type: application/json' \
                     --data "$payload" >/dev/null
