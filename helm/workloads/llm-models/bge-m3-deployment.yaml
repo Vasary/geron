@@ -51,9 +51,9 @@ spec:
             - --parallel
             - "2"
             - --threads
-            - "2"
+            - "4"
             - --threads-batch
-            - "2"
+            - "4"
             - --batch-size
             - "2048"
             - --ubatch-size
@@ -93,7 +93,7 @@ spec:
             failureThreshold: 3
           resources:
             requests:
-              cpu: "2"
+              cpu: "4"
               memory: 1Gi
             limits:
               memory: 2Gi
