@@ -1,64 +1,21 @@
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  name: coins-inventory
+  name: coins-inventory-bootstrap
   namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
   annotations:
     argocd.argoproj.io/sync-wave: "30"
 spec:
-  project: coins-inventory
-  sources:
-    - repoURL: https://github.com/Vasary/geron.git
-      targetRevision: master
-      path: helm/workloads/coins-inventory
-    - repoURL: https://vasary-lab.github.io/coins-inventory
-      chart: coins-inventory
-      targetRevision: 1.2.6
-      helm:
-        releaseName: coins-inventory
-        values: |
-          replicaCount: 1
-
-          image:
-            pullPolicy: Always
-
-          podAnnotations:
-            secret.reloader.stakater.com/reload: coins-inventory-config
-
-          service:
-            type: ClusterIP
-            port: 80
-
-          ingress:
-            enabled: false
-
-          livenessProbe:
-            httpGet:
-              path: /api/maintenance/health
-              port: http
-
-          readinessProbe:
-            httpGet:
-              path: /api/maintenance/health
-              port: http
-
-          autoscaling:
-            enabled: false
-
-          resources:
-            requests:
-              cpu: 100m
-              memory: 128Mi
-            limits:
-              memory: 512Mi
+  project: coins-inventory-bootstrap
+  source:
+    repoURL: https://github.com/vasary-lab/coins-inventory.git
+    targetRevision: main
+    path: deploy/argocd
   destination:
     server: https://kubernetes.default.svc
-    namespace: coins-inventory
-  ignoreDifferences:
-    - group: apps
-      kind: Deployment
-      jsonPointers:
-        - /spec/template/metadata/annotations/reloader.stakater.com~1last-reloaded-from
+    namespace: argocd
   syncPolicy:
     automated:
       prune: true
@@ -66,6 +23,4 @@ spec:
     retry:
       limit: 5
     syncOptions:
-      - RespectIgnoreDifferences=true
-      - CreateNamespace=true
       - SkipDryRunOnMissingResource=true

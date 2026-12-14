@@ -8,9 +8,7 @@ metadata:
 spec:
   description: Coins Inventory production and pull request environments
   sourceRepos:
-    - https://github.com/Vasary/geron.git
     - https://github.com/vasary-lab/coins-inventory.git
-    - https://vasary-lab.github.io/coins-inventory
   destinations:
     - namespace: coins-inventory
       server: https://kubernetes.default.svc
