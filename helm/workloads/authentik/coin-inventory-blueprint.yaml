@@ -45,7 +45,7 @@ data:
             - !Find [authentik_providers_oauth2.scopemapping, [scope_name, profile]]
           redirect_uris:
             - matching_mode: strict
-              url: https://coin-inventory.vasary.org/
+              url: https://coin-inventory.vasary.org/login/callback
           sub_mode: user_email
           issuer_mode: per_provider
       - model: authentik_core.application
