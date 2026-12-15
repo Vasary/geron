@@ -24,6 +24,10 @@ spec:
             enabled: true
           kubernetesIngress:
             enabled: true
+        tlsStore:
+          default:
+            defaultCertificate:
+              secretName: traefik-origin-tls
         service:
           enabled: true
           single: true
