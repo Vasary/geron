@@ -45,7 +45,7 @@ data:
             - !Find [authentik_providers_oauth2.scopemapping, [scope_name, profile]]
           redirect_uris:
             - matching_mode: strict
-              url: https://coins-inventory.vasary.org
+              url: https://coin-inventory.vasary.org/
           sub_mode: user_email
           issuer_mode: per_provider
       - model: authentik_core.application
@@ -58,7 +58,7 @@ data:
           slug: coin-inventory
           provider: !KeyOf coin-inventory-oauth-provider
           policy_engine_mode: any
-          meta_launch_url: https://coins-inventory.vasary.org/
+          meta_launch_url: https://coin-inventory.vasary.org/
           open_in_new_tab: true
       - model: authentik_policies.policybinding
         id: coin-inventory-users-policy-binding
