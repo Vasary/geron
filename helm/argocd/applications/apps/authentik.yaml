@@ -29,6 +29,7 @@ spec:
           blueprints:
             configMaps:
               - authentik-blueprint-argocd
+              - authentik-blueprint-coin-inventory
               - authentik-blueprint-grafana
               - authentik-blueprint-homepage
               - authentik-blueprint-immich

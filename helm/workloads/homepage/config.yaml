@@ -237,7 +237,7 @@ data:
             statusStyle: dot
         - Coins Inventory:
             icon: mdi-coins
-            href: https://coin-inventory.vasary.org/
+            href: https://coins-inventory.vasary.org/
             description: Collection inventory
             siteMonitor: http://coins-inventory.coins-inventory.svc.cluster.vasary.org/api/maintenance/health
             statusStyle: dot
