@@ -65,7 +65,7 @@ spec:
             - name: LIBRARY_PATH
               value: /kino
             - name: PUBLIC_URL
-              value: https://kino-stream.vasary.org
+              value: http://kino.media.svc.cluster.vasary.org
             - name: SERVER_ADDRESS
               value: 0.0.0.0:8080
             - name: PLAYBACK_CACHE_TTL

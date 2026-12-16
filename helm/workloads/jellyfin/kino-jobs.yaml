@@ -66,7 +66,7 @@ spec:
                 - name: LIBRARY_PATH
                   value: /kino
                 - name: PUBLIC_URL
-                  value: https://kino-stream.vasary.org
+                  value: http://kino.media.svc.cluster.vasary.org
                 - name: KINOGO_BASE_URL
                   value: https://kinogo.online
                 - name: CATALOG_URL
@@ -167,7 +167,7 @@ spec:
                 - name: LIBRARY_PATH
                   value: /kino
                 - name: PUBLIC_URL
-                  value: https://kino-stream.vasary.org
+                  value: http://kino.media.svc.cluster.vasary.org
                 - name: KINOGO_BASE_URL
                   value: https://kinogo.online
                 - name: SYNC_WORKERS
@@ -264,7 +264,7 @@ spec:
                 - name: LIBRARY_PATH
                   value: /kino
                 - name: PUBLIC_URL
-                  value: https://kino-stream.vasary.org
+                  value: http://kino.media.svc.cluster.vasary.org
                 - name: TZ
                   value: Europe/Berlin
               volumeMounts:
