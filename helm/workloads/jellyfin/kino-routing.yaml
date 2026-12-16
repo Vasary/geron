@@ -17,33 +17,6 @@ spec:
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  name: kino-stream
-  namespace: media
-  annotations:
-    cert-manager.io/cluster-issuer: letsencrypt-prod
-    geron.io/dns-scope: internal
-    traefik.ingress.kubernetes.io/router.entrypoints: web,websecure
-spec:
-  ingressClassName: traefik
-  tls:
-    - secretName: kino-stream-vasary-tls
-      hosts:
-        - kino-stream.vasary.org
-  rules:
-    - host: kino-stream.vasary.org
-      http:
-        paths:
-          - path: /stream/
-            pathType: Prefix
-            backend:
-              service:
-                name: kino
-                port:
-                  name: http
----
-apiVersion: networking.k8s.io/v1
-kind: Ingress
-metadata:
   name: kino
   namespace: media
   annotations:
