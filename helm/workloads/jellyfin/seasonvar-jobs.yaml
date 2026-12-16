@@ -157,7 +157,7 @@ spec:
                 - name: LIBRARY_PATH
                   value: /library
                 - name: PUBLIC_URL
-                  value: https://stream.vasary.org
+                  value: http://seasonvar.media.svc.cluster.vasary.org
                 - name: TZ
                   value: Europe/Berlin
               volumeMounts:
