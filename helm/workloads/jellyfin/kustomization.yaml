@@ -15,3 +15,4 @@ resources:
   - seasonvar-storage.yaml
   - seasonvar-workload.yaml
   - seasonvar-jobs.yaml
+  - seasonvar-routing.yaml
