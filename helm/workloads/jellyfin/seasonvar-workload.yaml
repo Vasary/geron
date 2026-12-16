@@ -62,7 +62,7 @@ spec:
             - name: LIBRARY_PATH
               value: /library
             - name: PUBLIC_URL
-              value: https://stream.vasary.org
+              value: http://seasonvar.media.svc.cluster.vasary.org
             - name: SERVER_ADDRESS
               value: 0.0.0.0:8080
             - name: PLAYBACK_CACHE_TTL
