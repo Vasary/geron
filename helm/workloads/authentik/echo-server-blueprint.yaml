@@ -1,0 +1,54 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: authentik-blueprint-echo-server
+  namespace: authentik
+  labels:
+    app.kubernetes.io/name: authentik
+    app.kubernetes.io/component: blueprint
+    blueprints.goauthentik.io/instantiate: "true"
+data:
+  echo-server.yaml: |
+    # yaml-language-server: $schema=https://goauthentik.io/blueprints/schema.json
+    version: 1
+    metadata:
+      name: vasary-echo-server-proxy
+      labels:
+        blueprints.goauthentik.io/instantiate: "true"
+    entries:
+      - model: authentik_providers_proxy.proxyprovider
+        id: echo-server-proxy-provider
+        state: present
+        identifiers:
+          name: echo-server
+        attrs:
+          name: echo-server
+          mode: forward_single
+          grant_types:
+            - authorization_code
+          external_host: https://echo.vasary.org
+          internal_host: http://echo-server.echo-server.svc.cluster.vasary.org
+          internal_host_ssl_validation: true
+          authorization_flow: !Find [authentik_flows.flow, [slug, default-provider-authorization-implicit-consent]]
+          invalidation_flow: !Find [authentik_flows.flow, [slug, default-provider-invalidation-flow]]
+          cookie_domain: vasary.org
+          redirect_uris:
+            - matching_mode: strict
+              url: https://echo.vasary.org/outpost.goauthentik.io/callback?X-authentik-auth-callback=true
+              redirect_uri_type: authorization
+            - matching_mode: strict
+              url: https://echo.vasary.org?X-authentik-auth-callback=true
+              redirect_uri_type: authorization
+      - model: authentik_core.application
+        id: echo-server-application
+        state: present
+        identifiers:
+          slug: echo-server
+        attrs:
+          name: Echo Server
+          slug: echo-server
+          group: Infrastructure
+          provider: !KeyOf echo-server-proxy-provider
+          policy_engine_mode: any
+          meta_launch_url: https://echo.vasary.org/
+          open_in_new_tab: true

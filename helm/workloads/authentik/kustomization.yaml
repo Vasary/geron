@@ -7,6 +7,7 @@ resources:
   - argocd-blueprint.yaml
   - coin-inventory-blueprint.yaml
   - database.yaml
+  - echo-server-blueprint.yaml
   - grafana-blueprint.yaml
   - homepage-blueprint.yaml
   - immich-blueprint.yaml
