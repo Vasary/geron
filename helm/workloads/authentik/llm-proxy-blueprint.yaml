@@ -70,6 +70,7 @@ data:
         attrs:
           name: LiteLLM
           slug: llm-proxy
+          group: AI
           provider: !KeyOf llm-proxy-oauth-provider
           policy_engine_mode: any
           meta_launch_url: https://llm-proxy.vasary.org/ui

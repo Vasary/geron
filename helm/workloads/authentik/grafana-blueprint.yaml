@@ -71,6 +71,7 @@ data:
         attrs:
           name: Grafana
           slug: grafana
+          group: Monitoring
           provider: !KeyOf grafana-oauth-provider
           policy_engine_mode: any
           meta_launch_url: https://grafana.vasary.org/

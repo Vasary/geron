@@ -56,6 +56,7 @@ data:
         attrs:
           name: Coin Inventory
           slug: coin-inventory
+          group: Productivity
           provider: !KeyOf coin-inventory-oauth-provider
           policy_engine_mode: any
           meta_launch_url: https://coin-inventory.vasary.org/

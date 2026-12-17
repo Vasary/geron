@@ -57,6 +57,7 @@ data:
         attrs:
           name: Paperless
           slug: paperless
+          group: Productivity
           provider: !KeyOf paperless-oauth-provider
           policy_engine_mode: any
           meta_launch_url: https://docs.vasary.org/

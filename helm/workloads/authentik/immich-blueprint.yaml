@@ -61,6 +61,7 @@ data:
         attrs:
           name: Immich
           slug: immich
+          group: Media
           provider: !KeyOf immich-oauth-provider
           policy_engine_mode: any
           meta_launch_url: https://immich.vasary.org/

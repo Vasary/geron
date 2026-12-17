@@ -55,6 +55,7 @@ data:
         attrs:
           name: Seafile
           slug: seafile
+          group: Productivity
           provider: !KeyOf seafile-oauth-provider
           policy_engine_mode: any
           meta_launch_url: https://seafile.vasary.org/

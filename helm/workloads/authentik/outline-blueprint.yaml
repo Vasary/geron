@@ -70,6 +70,7 @@ data:
         attrs:
           name: Outline
           slug: outline
+          group: Productivity
           provider: !KeyOf outline-oauth-provider
           policy_engine_mode: any
           meta_launch_url: https://outline.vasary.org/

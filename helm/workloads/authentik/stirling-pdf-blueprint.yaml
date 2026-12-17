@@ -56,6 +56,7 @@ data:
         attrs:
           name: Stirling PDF
           slug: stirling-pdf
+          group: Productivity
           provider: !KeyOf stirling-pdf-oauth-provider
           policy_engine_mode: any
           meta_launch_url: https://stirling-pdf.vasary.org/

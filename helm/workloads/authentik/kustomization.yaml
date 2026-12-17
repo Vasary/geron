@@ -4,6 +4,7 @@ components:
   - ../../platform/components/sftp-backup-uploader
   - ../../platform/components/deployment-history-limit
 resources:
+  - brand-blueprint.yaml
   - argocd-blueprint.yaml
   - coin-inventory-blueprint.yaml
   - database.yaml
@@ -25,3 +26,10 @@ resources:
   - seasonvar-blueprint.yaml
   - stirling-pdf-blueprint.yaml
   - vaultwarden-blueprint.yaml
+configMapGenerator:
+  - name: authentik-logo
+    namespace: authentik
+    files:
+      - sso_logo.png=media/sso_logo.png
+generatorOptions:
+  disableNameSuffixHash: true

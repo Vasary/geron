@@ -54,6 +54,7 @@ data:
         attrs:
           name: Seasonvar
           slug: seasonvar
+          group: Media
           provider: !KeyOf seasonvar-proxy-provider
           policy_engine_mode: any
           meta_launch_url: https://seasonvar.vasary.org/

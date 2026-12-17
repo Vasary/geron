@@ -54,6 +54,7 @@ data:
         attrs:
           name: Kino Go
           slug: kino
+          group: Media
           provider: !KeyOf kino-proxy-provider
           policy_engine_mode: any
           meta_launch_url: https://kino.vasary.org/

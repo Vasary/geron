@@ -58,6 +58,7 @@ data:
         attrs:
           name: Open WebUI
           slug: open-webui
+          group: AI
           provider: !KeyOf open-webui-oauth-provider
           policy_engine_mode: any
           meta_launch_url: https://open-webui.vasary.org/

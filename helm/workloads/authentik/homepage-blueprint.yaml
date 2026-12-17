@@ -56,6 +56,7 @@ data:
         attrs:
           name: Homepage
           slug: homepage
+          group: Infrastructure
           provider: !KeyOf homepage-oauth-provider
           policy_engine_mode: any
           meta_launch_url: https://home.vasary.org/

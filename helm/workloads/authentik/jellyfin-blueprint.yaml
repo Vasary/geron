@@ -71,6 +71,7 @@ data:
         attrs:
           name: Jellyfin
           slug: jellyfin
+          group: Media
           provider: !KeyOf jellyfin-oauth-provider
           policy_engine_mode: any
           meta_launch_url: https://jellyfin.vasary.org/

@@ -65,6 +65,7 @@ data:
         attrs:
           name: Argo CD
           slug: argocd
+          group: Infrastructure
           provider: !KeyOf argocd-oauth-provider
           policy_engine_mode: any
           meta_launch_url: https://vasary.org/

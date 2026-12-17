@@ -70,6 +70,7 @@ data:
         attrs:
           name: Vaultwarden
           slug: vaultwarden
+          group: Security
           provider: !KeyOf vaultwarden-oauth-provider
           policy_engine_mode: any
           meta_launch_url: https://key.vasary.org/
