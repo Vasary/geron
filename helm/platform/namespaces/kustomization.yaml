@@ -26,6 +26,7 @@ resources:
   - redis-operator.yaml
   - reloader.yaml
   - seafile.yaml
+  - sops.yaml
   - stirling-pdf.yaml
   - traefik.yaml
   - vaultwarden.yaml
