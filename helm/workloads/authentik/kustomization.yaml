@@ -4,7 +4,6 @@ components:
   - ../../platform/components/sftp-backup-uploader
   - ../../platform/components/deployment-history-limit
 resources:
-  - brand-blueprint.yaml
   - argocd-blueprint.yaml
   - coin-inventory-blueprint.yaml
   - database.yaml
