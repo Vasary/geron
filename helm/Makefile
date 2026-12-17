@@ -105,12 +105,12 @@ backups:
 
 authentik-blueprints:
 	@command -v kubectl >/dev/null
-	@set -o pipefail; kubectl create configmap authentik-logo --namespace authentik \
-		--from-file=sso_logo.png=workloads/authentik/media/sso_logo.png \
-		--dry-run=client -o yaml | kubectl apply --server-side -f -
+	@python3 scripts/generate-authentik-brand-blueprint.py
 	@for blueprint in workloads/authentik/*-blueprint.yaml; do \
 		kubectl apply -f "$$blueprint" || exit; \
 	done
+	@kubectl -n authentik rollout status deployment/authentik-worker --timeout=180s
+	@kubectl -n authentik exec deploy/authentik-worker -- ak apply_blueprint /blueprints/mounted/cm-authentik-blueprint-brand/brand.yaml
 	@kubectl -n authentik exec deploy/authentik-worker -- ak apply_blueprint "$(AUTHENTIK_BLUEPRINT_PATH)"
 
 argocd-password:

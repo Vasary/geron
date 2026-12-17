@@ -51,15 +51,6 @@ spec:
             enabled: false
 
           server:
-            volumeMounts:
-              - name: authentik-logo
-                mountPath: /data/media/sso_logo.png
-                subPath: sso_logo.png
-                readOnly: true
-            volumes:
-              - name: authentik-logo
-                configMap:
-                  name: authentik-logo
             ingress:
               enabled: true
               ingressClassName: traefik
