@@ -73,7 +73,6 @@ data:
         - USD Rates:
             icon: mdi-currency-usd
             href: https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json
-            description: Daily keyless FX snapshot
             widget:
               type: customapi
               url: https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json
@@ -91,7 +90,6 @@ data:
         - Gold:
             icon: mdi-gold
             href: https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/xau.json
-            description: XAU quoted in USD
             widget:
               type: customapi
               url: https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/xau.json
@@ -136,35 +134,29 @@ data:
         - Argo CD:
             icon: argo-cd.png
             href: https://vasary.org/
-            description: GitOps control plane
             siteMonitor: http://argocd-server.argocd.svc.cluster.vasary.org
             statusStyle: dot
         - Authentik:
             icon: authentik.png
             href: https://auth.vasary.org/
-            description: SSO and access policies
             siteMonitor: http://authentik-server.authentik.svc.cluster.vasary.org
             statusStyle: dot
         - Grafana:
             icon: grafana.png
             href: https://grafana.vasary.org/
-            description: Metrics and dashboards
             siteMonitor: https://grafana.vasary.org/
             statusStyle: dot
         - Prometheus:
             icon: prometheus.png
             href: https://prometheus.vasary.org/
-            description: Metrics backend
             siteMonitor: http://kube-prometheus-stack-prometheus.monitoring.svc.cluster.vasary.org:9090/-/healthy
             statusStyle: dot
         - Hardware Dashboard:
             icon: mdi-cpu-64-bit
             href: https://grafana.vasary.org/d/homelab-hardware-talos
-            description: CPU, memory, disks and network
         - Echo Server:
             icon: mdi-network
             href: https://echo.vasary.org/
-            description: HTTP and routing diagnostics
             siteMonitor: http://echo-server.echo-server.svc.cluster.vasary.org
             statusStyle: dot
 
@@ -172,13 +164,11 @@ data:
         - LiteLLM:
             icon: openai.png
             href: https://llm-proxy.vasary.org/ui
-            description: LLM gateway and model access
             siteMonitor: http://llm-proxy.llm-proxy.svc.cluster.vasary.org/health/liveliness
             statusStyle: dot
         - Open WebUI:
             icon: open-webui.png
             href: https://open-webui.vasary.org/
-            description: AI chat and MCP tools
             siteMonitor: http://open-webui.open-webui.svc.cluster.vasary.org/health
             statusStyle: dot
 
@@ -186,25 +176,21 @@ data:
         - Paperless:
             icon: paperless-ngx.png
             href: https://docs.vasary.org/
-            description: Documents and archive
             siteMonitor: https://docs.vasary.org/
             statusStyle: dot
         - Outline:
             icon: outline.png
             href: https://outline.vasary.org/
-            description: Knowledge base
             siteMonitor: https://outline.vasary.org/
             statusStyle: dot
         - Seafile:
             icon: seafile.png
             href: https://seafile.vasary.org/
-            description: File sync and sharing
             siteMonitor: https://seafile.vasary.org/
             statusStyle: dot
         - Stirling PDF:
             icon: stirling-pdf.png
             href: https://stirling-pdf.vasary.org/
-            description: PDF tools
             siteMonitor: http://stirling-pdf.stirling-pdf.svc.cluster.vasary.org/login
             statusStyle: dot
 
@@ -212,19 +198,16 @@ data:
         - Immich:
             icon: immich.png
             href: https://immich.vasary.org/
-            description: Photos and videos
             siteMonitor: https://immich.vasary.org/
             statusStyle: dot
         - Jellyfin:
             icon: jellyfin.png
             href: https://jellyfin.vasary.org/
-            description: Media library
             siteMonitor: http://jellyfin.media.svc.cluster.vasary.org/health
             statusStyle: dot
         - Seasonvar:
             icon: mdi-television-classic
             href: https://seasonvar.vasary.org/
-            description: Protected streaming helper
             siteMonitor: http://seasonvar.media.svc.cluster.vasary.org/health
             statusStyle: dot
 
@@ -232,12 +215,10 @@ data:
         - Vaultwarden:
             icon: vaultwarden.png
             href: https://key.vasary.org/
-            description: Password vault
             siteMonitor: https://key.vasary.org/
             statusStyle: dot
         - Coins Inventory:
             icon: mdi-coins
             href: https://coin-inventory.vasary.org/
-            description: Collection inventory
             siteMonitor: http://coins-inventory.coins-inventory.svc.cluster.vasary.org/api/maintenance/health
             statusStyle: dot
