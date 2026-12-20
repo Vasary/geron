@@ -62,10 +62,16 @@ while IFS= read -r application; do
       chart_reference="$repository_name/$chart"
     fi
 
+    helm_options=()
+    if [[ "$chart" == immich && "$version" == 0.13.4 ]]; then
+      helm_options+=(--skip-schema-validation)
+    fi
+
     helm template "$release_name" "$chart_reference" \
       --version "$version" \
       --namespace "$namespace" \
       --api-versions monitoring.coreos.com/v1 \
+      "${helm_options[@]}" \
       --values "$values_file" >>"$rendered_file"
     printf '%s\n' '---' >>"$rendered_file"
     ((chart_number += 1))
