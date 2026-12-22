@@ -8,7 +8,6 @@ resources:
   - coins-inventory.yaml
   - echo-server.yaml
   - external-dns.yaml
-  - external-secrets.yaml
   - homepage.yaml
   - immich.yaml
   - llm-proxy.yaml
