@@ -6,6 +6,18 @@ resources:
   - ingress.yaml
   - https://raw.githubusercontent.com/argoproj/argo-cd/stable/manifests/install.yaml
 patches:
+  - target:
+      group: rbac.authorization.k8s.io
+      version: v1
+      kind: ClusterRole
+      name: argocd-server
+    patch: |-
+      - op: add
+        path: /rules/-
+        value:
+          apiGroups: [""]
+          resources: [pods/exec]
+          verbs: [create]
   - path: patch-argocd-cm.yaml
   - path: patch-cmd-params.yaml
   - path: patch-argocd-rbac-cm.yaml
