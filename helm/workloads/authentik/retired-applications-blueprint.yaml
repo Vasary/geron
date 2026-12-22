@@ -25,10 +25,6 @@ data:
       - model: authentik_core.application
         state: absent
         identifiers:
-          slug: open-webui
-      - model: authentik_core.application
-        state: absent
-        identifiers:
           slug: vikunja
       - model: authentik_core.application
         state: absent
@@ -49,10 +45,6 @@ data:
       - model: authentik_providers_oauth2.oauth2provider
         state: absent
         identifiers:
-          name: open-webui
-      - model: authentik_providers_oauth2.oauth2provider
-        state: absent
-        identifiers:
           name: vikunja
       - model: authentik_providers_oauth2.oauth2provider
         state: absent
@@ -62,3 +54,11 @@ data:
         state: absent
         identifiers:
           name: freshrss
+      - model: authentik_providers_oauth2.oauth2provider
+        state: absent
+        identifiers:
+          name: oidc-conformance-1
+      - model: authentik_providers_oauth2.oauth2provider
+        state: absent
+        identifiers:
+          name: oidc-conformance-2
