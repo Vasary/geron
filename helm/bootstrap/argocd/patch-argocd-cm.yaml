@@ -4,6 +4,7 @@ metadata:
   name: argocd-cm
 data:
   url: https://vasary.org
+  exec.enabled: "true"
   accounts.argocd-mcp: apiKey
   dex.config: |
     connectors:
