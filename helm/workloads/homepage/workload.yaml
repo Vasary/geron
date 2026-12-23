@@ -17,6 +17,7 @@ spec:
       annotations:
         reloader.stakater.com/auto: "true"
         secret.reloader.stakater.com/reload: homepage-secrets
+        homepage.vasary.org/config-revision: "2026-12-23-remove-descriptions"
     spec:
       serviceAccountName: homepage
       automountServiceAccountToken: true
