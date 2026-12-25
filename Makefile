@@ -8,13 +8,15 @@ FORWARDED_SUBCOMMANDS := $(filter-out help talos helm,$(SUBCOMMANDS))
 
 .DEFAULT_GOAL := help
 
-.PHONY: help talos helm
+.PHONY: help talos helm cert-issue cert-renew
 
 help:
 	@printf '%s\n' \
 		'Usage:' \
 		'  make talos [target]    Run a target from talos/Makefile' \
 		'  make helm [target]     Run a target from helm/Makefile' \
+		'  make cert-issue        Issue an AdGuard Home TLS certificate' \
+		'  make cert-renew        Check and renew the certificate' \
 		'' \
 		'Examples:' \
 		'  make talos config' \
@@ -34,6 +36,12 @@ talos:
 
 helm:
 	@$(MAKE) -C "$(HELM_DIR)" $(SUBCOMMANDS)
+
+cert-issue:
+	@bash ./scripts/generate-cert.sh
+
+cert-renew:
+	@bash ./scripts/generate-cert.sh --renew
 
 ifneq ($(filter talos helm,$(FIRST_GOAL)),)
 $(eval .PHONY: $(FORWARDED_SUBCOMMANDS))

@@ -8,4 +8,5 @@ helm/secrets/*.yaml
 !helm/secrets/*.sops.yaml
 !helm/secrets/kustomization.yaml
 .env
+certs/
 helm/restored-backups/*
