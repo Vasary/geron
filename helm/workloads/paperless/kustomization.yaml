@@ -13,3 +13,16 @@ resources:
   - ingress.yaml
   - backup.yaml
   - metadata-processor-cronjob.yaml
+configMapGenerator:
+  - name: paperless-ai
+    namespace: paperless
+    literals:
+      - 'PAPERLESS_AI_ENABLED=true'
+      - 'PAPERLESS_AI_LLM_BACKEND=openai-like'
+      - 'PAPERLESS_AI_LLM_MODEL=gpt-6-luna'
+      - 'PAPERLESS_AI_LLM_ENDPOINT=http://llm-proxy.llm-proxy.svc.cluster.vasary.org/v1'
+      - 'PAPERLESS_AI_LLM_EXTRA_PARAMS={"reasoning_effort":"none"}'
+      - 'PAPERLESS_AI_LLM_EMBEDDING_BACKEND=openai-like'
+      - 'PAPERLESS_AI_LLM_EMBEDDING_MODEL=bge-m3'
+      - 'PAPERLESS_AI_LLM_EMBEDDING_ENDPOINT=http://llm-proxy.llm-proxy.svc.cluster.vasary.org/v1'
+      - 'PAPERLESS_AI_LLM_EMBEDDING_CHUNK_SIZE=1024'

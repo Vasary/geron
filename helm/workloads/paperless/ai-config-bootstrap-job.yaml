@@ -18,7 +18,7 @@ spec:
       enableServiceLinks: false
       containers:
         - name: bootstrap
-          image: ghcr.io/paperless-ngx/paperless-ngx:3.6.1
+          image: ghcr.io/paperless-ngx/paperless-ngx:3.6.3
           imagePullPolicy: IfNotPresent
           command:
             - python
@@ -26,21 +26,37 @@ spec:
             - shell
             - -c
             - |
+              from django.conf import settings
               from paperless.models import ApplicationConfiguration
 
-              ApplicationConfiguration.objects.update(
-                  ai_enabled=None,
-                  llm_backend="",
-                  llm_model="",
-                  llm_api_key="",
-                  llm_endpoint="",
-                  llm_embedding_backend="",
-                  llm_embedding_model="",
-                  llm_embedding_api_key="",
-                  llm_embedding_endpoint="",
-                  llm_embedding_chunk_size=None,
+              ApplicationConfiguration.objects.update_or_create(
+                  defaults={
+                      "ai_enabled": settings.AI_ENABLED,
+                      "llm_backend": settings.LLM_BACKEND,
+                      "llm_model": settings.LLM_MODEL,
+                      "llm_api_key": settings.LLM_API_KEY,
+                      "llm_endpoint": settings.LLM_ENDPOINT,
+                      "llm_embedding_backend": settings.LLM_EMBEDDING_BACKEND,
+                      "llm_embedding_model": settings.LLM_EMBEDDING_MODEL,
+                      "llm_embedding_api_key": settings.LLM_EMBEDDING_API_KEY,
+                      "llm_embedding_endpoint": settings.LLM_EMBEDDING_ENDPOINT,
+                      "llm_embedding_chunk_size": settings.LLM_EMBEDDING_CHUNK_SIZE,
+                  },
               )
+          envFrom:
+            - configMapRef:
+                name: paperless-ai
           env:
+            - name: PAPERLESS_AI_LLM_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: paperless-secrets
+                  key: PAPERLESS_AI_LLM_API_KEY
+            - name: PAPERLESS_AI_LLM_EMBEDDING_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: paperless-secrets
+                  key: PAPERLESS_AI_LLM_API_KEY
             - name: PAPERLESS_SECRET_KEY
               valueFrom:
                 secretKeyRef:
